@@ -17,22 +17,18 @@ impl IDs {
         }
     }
 
+    pub fn sort(&mut self) {
+        let mut map_copy = self.map.iter().collect::<Vec<_>>();
+        map_copy.sort_unstable_by_key(|(_, count)| *count);
+        self.sorted = map_copy.into_iter().map(|(&id, _)| id).collect::<Vec<_>>();
+    }
+
     pub fn get_highest_mult(&mut self) -> u64 {
-        let mut highest_three: [u64; 3] = [0, 0, 0];
-        for place in &mut highest_three {
-            *place = *self.map.iter().max_by_key(|(_, count)| *count).unwrap().0;
-            self.map.remove(place).unwrap();
-        }
-        highest_three.iter().product()
+        self.sorted.last_chunk::<3>().unwrap().iter().product()
     }
 
     pub fn get_lowest_mult(&mut self) -> u64 {
-        let mut lowest_three: [u64; 3] = [0, 0, 0];
-        for place in &mut lowest_three {
-            *place = *self.map.iter().min_by_key(|(_, count)| *count).unwrap().0;
-            self.map.remove(place).unwrap();
-        }
-        lowest_three.iter().product()
+        self.sorted.first_chunk::<3>().unwrap().iter().product()
     }
 }
 
