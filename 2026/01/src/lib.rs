@@ -9,7 +9,7 @@ use std::thread;
 
 pub mod file_parser;
 use crate::{
-    file_parser::FileParser,
+    file_parser::{FileParser, str_to_u32},
     solver::{IDs, solver},
 };
 
@@ -27,15 +27,6 @@ pub fn solve_pt2(input_file: &str) -> u64 {
         solver.load(str_to_u32(line) as u64);
     }
     solver.get_lowest_mult()
-}
-
-pub fn str_to_u32(input: impl AsRef<[u8]>) -> u32 {
-    let input = input.as_ref();
-    let mut n = 0u32;
-    for c in input {
-        n = n * 10 + (c - b'0') as u32;
-    }
-    n
 }
 
 pub fn solve(input_file: &str) -> (u64, u64) {
