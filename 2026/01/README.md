@@ -23,3 +23,6 @@ fast to implement, but here are the stats:
 - Speed-optimized max heap: 51.20kB (`valgrind --trace-children=yes --tool=massif [PROG] && ms_print massif.out.* | head -40`)
 - Size-optimized executable size: 299kB
 
+Tried avoiding sorting and... even slower some how. It just searches for the
+lowest three times and highest three times
+
