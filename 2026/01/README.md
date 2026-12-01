@@ -15,6 +15,7 @@ three... you have to pull from not the lowest three
 
 With better parsing:
 - Speed-optimized runtime: (criterion benchmark)
-  - Combined: 14.593us
-  - Part 1: 6.753us
-  - Part 2: 7.694us
+  - Combined: 15.256us
+  - Part 1: 6.562us
+  - Part 2: 7.873us
+

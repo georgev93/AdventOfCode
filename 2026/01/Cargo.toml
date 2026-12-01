@@ -18,7 +18,7 @@ unused_imports = "allow"
 [profile.release]        # default release profile
 opt-level = 3
 lto = "fat"
-codegen-units = 1
+# codegen-units = 1
 panic = "abort"
 strip = true
 
@@ -29,8 +29,4 @@ inherits = "release"
 inherits = "release"
 opt-level = "z"
 lto = true
-
-[dependencies]
-nohash-hasher = "0.2.0"
-rustc-hash = "2.1.3"
 
