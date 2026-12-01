@@ -1,10 +1,11 @@
 use std::collections::HashMap;
 
 use nohash_hasher::{BuildNoHashHasher, NoHashHasher};
+use rustc_hash::FxBuildHasher;
 
 #[derive(Debug, Default)]
 pub struct IDs {
-    map: HashMap<u64, u8, BuildNoHashHasher<u64>>,
+    map: HashMap<u64, u8, FxBuildHasher>,
     sorted: Vec<u64>,
 }
 

@@ -32,4 +32,5 @@ lto = true
 
 [dependencies]
 nohash-hasher = "0.2.0"
+rustc-hash = "2.1.3"
 
