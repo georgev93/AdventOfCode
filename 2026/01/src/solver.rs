@@ -1,80 +1,34 @@
-#[derive(Debug)]
+use std::collections::HashMap;
+
+use nohash_hasher::{BuildNoHashHasher, NoHashHasher};
+
+#[derive(Debug, Default)]
 pub struct IDs {
-    counts: [u8; 1000],
-    highest: [IdCount; 3],
-    lowest: [IdCount; 3],
-}
-
-#[derive(Debug, Default, Clone, Copy)]
-pub struct IdCount {
-    id: u64,
-    count: u8,
-}
-
-impl Default for IDs {
-    fn default() -> Self {
-        Self {
-            counts: [0; 1000],
-            highest: [IdCount::default(); 3],
-            lowest: [
-                IdCount {
-                    id: 1000,
-                    count: u8::MAX,
-                },
-                IdCount {
-                    id: 1000,
-                    count: u8::MAX,
-                },
-                IdCount {
-                    id: 1000,
-                    count: u8::MAX,
-                },
-            ],
-        }
-    }
+    map: HashMap<u64, u8, BuildNoHashHasher<u64>>,
+    sorted: Vec<u64>,
 }
 
 impl IDs {
     pub fn load(&mut self, id: u64) {
-        self.counts[id as usize] += 1;
-        let curr_count = self.counts[id as usize];
-        if curr_count > self.highest[2].count {
-            if self.highest[0].id != id && self.highest[1].id != id && self.highest[2].id != id {
-                self.highest[2].count = curr_count;
-                self.highest[2].id = id;
-            }
-            if self.highest[2].count > self.highest[1].count {
-                self.highest.swap(2, 1);
-            }
-            if self.highest[1].count > self.highest[0].count {
-                self.highest.swap(1, 0);
-            }
+        if let Some(id_count) = self.map.get_mut(&id) {
+            *id_count += 1;
+        } else {
+            self.map.insert(id, 1);
         }
+    }
+
+    pub fn sort(&mut self) {
+        let mut id_counts = self.map.clone().into_iter().collect::<Vec<_>>();
+        id_counts.sort_by_key(|(_, count)| *count);
+        self.sorted = id_counts.into_iter().map(|(id, _)| id).collect::<Vec<_>>();
     }
 
     pub fn get_highest_mult(&self) -> u64 {
-        self.highest.iter().fold(1u64, |acc, x| acc * x.id)
+        self.sorted.last_chunk::<3>().unwrap().iter().product()
     }
 
     pub fn get_lowest_mult(&mut self) -> u64 {
-        for (id, &count) in self.counts.iter().enumerate() {
-            let count: u8 = count;
-            let id: u64 = id as u64;
-            if count == 0 {
-                continue;
-            }
-            if count < self.lowest[0].count {
-                self.lowest[2] = self.lowest[1];
-                self.lowest[1] = self.lowest[0];
-                self.lowest[0] = IdCount { id, count };
-            } else if count < self.lowest[1].count {
-                self.lowest[2] = self.lowest[1];
-                self.lowest[1] = IdCount { id, count };
-            } else if count < self.lowest[2].count {
-                self.lowest[2] = IdCount { id, count };
-            }
-        }
-        self.lowest.iter().fold(1u64, |acc, x| acc * x.id)
+        self.sorted[..=2].iter().product()
     }
 }
 
