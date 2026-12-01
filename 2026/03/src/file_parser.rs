@@ -71,3 +71,13 @@ impl FileParser {
     //     ret_vec
     // }
 }
+
+#[inline(always)]
+pub fn str_to_u32(input: impl AsRef<[u8]>) -> u32 {
+    let input = input.as_ref();
+    let mut n = 0u32;
+    for c in input {
+        n = n * 10 + (c - b'0') as u32;
+    }
+    n
+}
