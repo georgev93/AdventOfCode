@@ -113,49 +113,28 @@ pub fn parse_str(pattern: impl AsRef<[u8]>) -> (Vec<Color>, u64) {
         output.push(color);
     }
     let mut raw_subtract = 0;
-    if o_seen {
-        if y_seen {
-            raw_subtract += 1;
-        } else if g_seen {
-            raw_subtract += 2;
-        } else if b_seen {
-            raw_subtract += 3;
-        } else if v_seen {
-            raw_subtract += 4;
-        } else {
-            raw_subtract += 5;
-        }
-    }
-    if y_seen {
-        if g_seen {
-            raw_subtract += 1;
-        } else if b_seen {
-            raw_subtract += 2;
-        } else if v_seen {
-            raw_subtract += 3;
-        } else {
-            raw_subtract += 4;
-        }
-    }
-    if g_seen {
-        if b_seen {
-            raw_subtract += 1;
-        } else if v_seen {
-            raw_subtract += 2;
-        } else {
-            raw_subtract += 3;
-        }
+    let mut dec_table: Vec<i64> = Vec::with_capacity(7);
+    dec_table.push(6);
+    if v_seen {
+        dec_table.push(5);
     }
     if b_seen {
-        if v_seen {
-            raw_subtract += 1;
-        } else {
-            raw_subtract += 2;
-        }
+        dec_table.push(4);
     }
-    if v_seen {
-        raw_subtract += 1;
+    if g_seen {
+        dec_table.push(3);
     }
+    if y_seen {
+        dec_table.push(2);
+    }
+    if o_seen {
+        dec_table.push(1);
+    }
+
+    for idx in 1..dec_table.len() {
+        raw_subtract += (dec_table[idx - 1] - dec_table[idx]) as u64;
+    }
+
     (output, raw_subtract)
 }
 
