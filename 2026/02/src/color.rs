@@ -77,13 +77,86 @@ impl Sub for Color {
     }
 }
 
-pub fn parse_str(pattern: impl AsRef<[u8]>) -> Vec<Color> {
+pub fn parse_str(pattern: impl AsRef<[u8]>) -> (Vec<Color>, u64) {
     let pattern = pattern.as_ref().trim_ascii_end();
     let mut output = Vec::with_capacity(pattern.len());
+    let mut o_seen = false;
+    let mut y_seen = false;
+    let mut g_seen = false;
+    let mut b_seen = false;
+    let mut v_seen = false;
     for c in pattern {
-        output.push(c.into());
+        let color = match c {
+            b'r' => Color::R,
+            b'o' => {
+                o_seen = true;
+                Color::O
+            }
+            b'y' => {
+                y_seen = true;
+                Color::Y
+            }
+            b'g' => {
+                g_seen = true;
+                Color::G
+            }
+            b'b' => {
+                b_seen = true;
+                Color::B
+            }
+            b'v' => {
+                v_seen = true;
+                Color::V
+            }
+            _ => panic!("Bad Input"),
+        };
+        output.push(color);
     }
-    output
+    let mut raw_subtract = 0;
+    if o_seen {
+        if y_seen {
+            raw_subtract += 1;
+        } else if g_seen {
+            raw_subtract += 2;
+        } else if b_seen {
+            raw_subtract += 3;
+        } else if v_seen {
+            raw_subtract += 4;
+        } else {
+            raw_subtract += 5;
+        }
+    }
+    if y_seen {
+        if g_seen {
+            raw_subtract += 1;
+        } else if b_seen {
+            raw_subtract += 2;
+        } else if v_seen {
+            raw_subtract += 3;
+        } else {
+            raw_subtract += 4;
+        }
+    }
+    if g_seen {
+        if b_seen {
+            raw_subtract += 1;
+        } else if v_seen {
+            raw_subtract += 2;
+        } else {
+            raw_subtract += 3;
+        }
+    }
+    if b_seen {
+        if v_seen {
+            raw_subtract += 1;
+        } else {
+            raw_subtract += 2;
+        }
+    }
+    if v_seen {
+        raw_subtract += 1;
+    }
+    (output, raw_subtract)
 }
 
 pub fn optimize_program(pattern: &[Color]) -> Vec<Color> {

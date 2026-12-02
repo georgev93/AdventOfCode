@@ -15,7 +15,7 @@ use robot::Robot;
 
 pub fn solve_pt1(input_file: &str) -> u64 {
     let mut robot = Robot::default();
-    let colors = parse_str(input_file);
+    let (colors, _) = parse_str(input_file);
     for color in &colors {
         robot.travel(color);
     }
@@ -23,22 +23,17 @@ pub fn solve_pt1(input_file: &str) -> u64 {
 }
 
 pub fn solve_pt2(input_file: &str) -> u64 {
-    let mut robot = Robot::default();
-    let colors = parse_str(input_file);
-    let colors = optimize_program(&colors);
-    for color in &colors {
-        robot.travel(color);
-    }
-    robot.distance
+    let (colors, raw_add_on) = parse_str(input_file);
+    (colors.len() as u64) * 6 - (raw_add_on)
 }
 
 pub fn solve(input_file: &str) -> (u64, u64) {
     let mut robot = Robot::default();
-    let colors = parse_str(input_file);
+    let (colors, raw_add_on) = parse_str(input_file);
     for color in &colors {
         robot.travel(color);
     }
-    let optimized = (colors.len() as u64) * 6 - (6 - robot.seen_colors());
+    let optimized = (colors.len() as u64) * 6 - (raw_add_on);
     (robot.distance, optimized)
 }
 
