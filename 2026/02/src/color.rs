@@ -12,7 +12,7 @@ pub enum Color {
 
 impl Ord for Color {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
-        u8::from(self).cmp(&u8::from(other))
+        u8::from(other).cmp(&u8::from(self))
     }
 }
 
@@ -89,8 +89,6 @@ pub fn parse_str(pattern: impl AsRef<[u8]>) -> Vec<Color> {
 pub fn optimize_program(pattern: &[Color]) -> Vec<Color> {
     let mut new = Vec::from(pattern);
     new.sort();
-    new.reverse();
-    dbg!(&new);
     new
 }
 

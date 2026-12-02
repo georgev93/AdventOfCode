@@ -33,7 +33,17 @@ pub fn solve_pt2(input_file: &str) -> u64 {
 }
 
 pub fn solve(input_file: &str) -> (u64, u64) {
-    (0, 0)
+    let mut robot1 = Robot::default();
+    let mut robot2 = Robot::default();
+    let colors = parse_str(input_file);
+    for color in &colors {
+        robot1.travel(color);
+    }
+    let optimized_colors = optimize_program(&colors);
+    for color in &optimized_colors {
+        robot2.travel(color);
+    }
+    (robot1.distance, robot2.distance)
 }
 
 #[cfg(test)]
@@ -70,13 +80,13 @@ mod tests {
         assert_eq!(solve_pt2("roygbvroygbvroygbv"), 103);
     }
 
-    // #[test]
-    // fn actual() {
-    //     let my_file = FileParser::new("data/input.txt");
-    //     let (part_1, part_2) = solve(my_file.get_str());
-    //     assert_eq!(part_1, ACTUAL_PT1);
-    //     assert_eq!(part_2, ACTUAL_PT2);
-    // }
+    #[test]
+    fn actual() {
+        let my_file = FileParser::new("data/input.txt");
+        let (part_1, part_2) = solve(my_file.get_str());
+        assert_eq!(part_1, ACTUAL_PT1);
+        assert_eq!(part_2, ACTUAL_PT2);
+    }
 
     #[test]
     fn actual_pts() {
