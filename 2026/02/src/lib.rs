@@ -9,13 +9,14 @@ use std::sync::{
 use std::thread;
 
 pub mod file_parser;
-use crate::{color::optimize_program, file_parser::FileParser};
-use color::{Color, parse_str};
+use crate::file_parser::FileParser;
+use color::{Color, ColorParser};
 use robot::Robot;
 
 pub fn solve_pt1(input_file: &str) -> u64 {
     let mut robot = Robot::default();
-    let (colors, _) = parse_str(input_file);
+    let mut color_parser = ColorParser::default();
+    let colors = color_parser.parse_str(input_file);
     for color in &colors {
         robot.travel(color);
     }
@@ -23,18 +24,19 @@ pub fn solve_pt1(input_file: &str) -> u64 {
 }
 
 pub fn solve_pt2(input_file: &str) -> u64 {
-    let (colors, raw_add_on) = parse_str(input_file);
-    (colors.len() as u64) * 6 - (raw_add_on)
+    let mut color_parser = ColorParser::default();
+    let _ = color_parser.parse_str(input_file);
+    color_parser.get_optimized_distance()
 }
 
 pub fn solve(input_file: &str) -> (u64, u64) {
     let mut robot = Robot::default();
-    let (colors, raw_add_on) = parse_str(input_file);
+    let mut color_parser = ColorParser::default();
+    let colors = color_parser.parse_str(input_file);
     for color in &colors {
         robot.travel(color);
     }
-    let optimized = (colors.len() as u64) * 6 - (raw_add_on);
-    (robot.distance, optimized)
+    (robot.distance, color_parser.get_optimized_distance())
 }
 
 #[cfg(test)]

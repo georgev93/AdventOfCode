@@ -77,71 +77,72 @@ impl Sub for Color {
     }
 }
 
-pub fn parse_str(pattern: impl AsRef<[u8]>) -> (Vec<Color>, u64) {
-    let pattern = pattern.as_ref().trim_ascii_end();
-    let mut output = Vec::with_capacity(pattern.len());
-    let mut o_seen = false;
-    let mut y_seen = false;
-    let mut g_seen = false;
-    let mut b_seen = false;
-    let mut v_seen = false;
-    for c in pattern {
-        let color = match c {
-            b'r' => Color::R,
-            b'o' => {
-                o_seen = true;
-                Color::O
-            }
-            b'y' => {
-                y_seen = true;
-                Color::Y
-            }
-            b'g' => {
-                g_seen = true;
-                Color::G
-            }
-            b'b' => {
-                b_seen = true;
-                Color::B
-            }
-            b'v' => {
-                v_seen = true;
-                Color::V
-            }
-            _ => panic!("Bad Input"),
-        };
-        output.push(color);
-    }
-    let mut raw_subtract = 0;
-    let mut dec_table: Vec<i64> = Vec::with_capacity(7);
-    dec_table.push(6);
-    if v_seen {
-        dec_table.push(5);
-    }
-    if b_seen {
-        dec_table.push(4);
-    }
-    if g_seen {
-        dec_table.push(3);
-    }
-    if y_seen {
-        dec_table.push(2);
-    }
-    if o_seen {
-        dec_table.push(1);
-    }
-
-    for idx in 1..dec_table.len() {
-        raw_subtract += (dec_table[idx - 1] - dec_table[idx]) as u64;
-    }
-
-    (output, raw_subtract)
+#[derive(Debug)]
+pub struct ColorParser {
+    chars_seen: [bool; b'z' as usize],
+    len: usize,
 }
 
-pub fn optimize_program(pattern: &[Color]) -> Vec<Color> {
-    let mut new = Vec::from(pattern);
-    new.sort();
-    new
+impl Default for ColorParser {
+    fn default() -> Self {
+        Self {
+            chars_seen: [false; b'z' as usize],
+            len: 0,
+        }
+    }
+}
+
+impl ColorParser {
+    pub fn parse_str(&mut self, pattern: impl AsRef<[u8]>) -> Vec<Color> {
+        let pattern = pattern.as_ref().trim_ascii_end();
+        self.len = pattern.len();
+        let mut output = Vec::with_capacity(pattern.len());
+        let mut i = 0;
+        while i < self.len {
+            let c = pattern[i];
+            self.chars_seen[c as usize] = true;
+            let color = match c {
+                b'r' => Color::R,
+                b'o' => Color::O,
+                b'y' => Color::Y,
+                b'g' => Color::G,
+                b'b' => Color::B,
+                b'v' => Color::V,
+                _ => panic!("Bad Input"),
+            };
+            output.push(color);
+            i += 1;
+        }
+
+        output
+    }
+
+    pub fn get_optimized_distance(&self) -> u64 {
+        let mut raw_subtract = 0;
+        let mut dec_table: Vec<i64> = Vec::with_capacity(7);
+        dec_table.push(6);
+        if self.chars_seen[b'v' as usize] {
+            dec_table.push(5);
+        }
+        if self.chars_seen[b'b' as usize] {
+            dec_table.push(4);
+        }
+        if self.chars_seen[b'g' as usize] {
+            dec_table.push(3);
+        }
+        if self.chars_seen[b'y' as usize] {
+            dec_table.push(2);
+        }
+        if self.chars_seen[b'o' as usize] {
+            dec_table.push(1);
+        }
+
+        for idx in 1..dec_table.len() {
+            raw_subtract += (dec_table[idx - 1] - dec_table[idx]) as u64;
+        }
+
+        (self.len as u64) * 6 - raw_subtract
+    }
 }
 
 #[cfg(test)]
