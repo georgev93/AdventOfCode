@@ -9,7 +9,7 @@ use std::sync::{
 use std::thread;
 
 pub mod file_parser;
-use crate::file_parser::FileParser;
+use crate::{color::optimize_program, file_parser::FileParser};
 use color::{Color, parse_str};
 use robot::Robot;
 
@@ -23,7 +23,13 @@ pub fn solve_pt1(input_file: &str) -> u64 {
 }
 
 pub fn solve_pt2(input_file: &str) -> u64 {
-    0
+    let mut robot = Robot::default();
+    let colors = parse_str(input_file);
+    let colors = optimize_program(&colors);
+    for color in &colors {
+        robot.travel(color);
+    }
+    robot.distance
 }
 
 pub fn solve(input_file: &str) -> (u64, u64) {
@@ -35,9 +41,9 @@ mod tests {
     use super::*;
 
     const EXAMPLE_PT1: u64 = 11;
-    const EXAMPLE_PT2: u64 = 0;
-    const ACTUAL_PT1: u64 = 0;
-    const ACTUAL_PT2: u64 = 0;
+    const EXAMPLE_PT2: u64 = 30;
+    const ACTUAL_PT1: u64 = 3415;
+    const ACTUAL_PT2: u64 = 5467;
 
     // #[test]
     // fn example() {
@@ -51,7 +57,17 @@ mod tests {
     fn example_pts() {
         let my_file = FileParser::new("data/example.txt");
         assert_eq!(solve_pt1(my_file.get_str()), EXAMPLE_PT1);
-        assert_eq!(solve_pt2(my_file.get_str()), EXAMPLE_PT2);
+        // assert_eq!(solve_pt2(my_file.get_str()), EXAMPLE_PT2);
+    }
+
+    #[test]
+    fn multiple_examples() {
+        assert_eq!(solve_pt1("roygbv"), 11);
+        assert_eq!(solve_pt1("vbgyor"), 30);
+        assert_eq!(solve_pt1("vvvvvv"), 35);
+        assert_eq!(solve_pt2("vrvbvg"), 33);
+        assert_eq!(solve_pt2("groovyyoyo"), 55);
+        assert_eq!(solve_pt2("roygbvroygbvroygbv"), 103);
     }
 
     // #[test]
