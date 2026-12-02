@@ -33,17 +33,13 @@ pub fn solve_pt2(input_file: &str) -> u64 {
 }
 
 pub fn solve(input_file: &str) -> (u64, u64) {
-    let mut robot1 = Robot::default();
-    let mut robot2 = Robot::default();
+    let mut robot = Robot::default();
     let colors = parse_str(input_file);
     for color in &colors {
-        robot1.travel(color);
+        robot.travel(color);
     }
-    let optimized_colors = optimize_program(&colors);
-    for color in &optimized_colors {
-        robot2.travel(color);
-    }
-    (robot1.distance, robot2.distance)
+    let optimized = (colors.len() as u64) * 6 - (6 - robot.seen_colors());
+    (robot.distance, optimized)
 }
 
 #[cfg(test)]
