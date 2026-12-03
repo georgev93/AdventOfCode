@@ -111,11 +111,11 @@ impl Grid {
         }
         let mut rot_sq_count = 0;
         let max_length = (self.width - x).min(self.height - y);
-        for x2 in x + 1..(self.width).min(max_length + x) {
-            for y2 in y..self.height {
-                let x2 = x2 as isize;
-                let y2 = y2 as isize;
-                if self.is_rot_square((x as isize, x2), (y as isize, y2)) {
+        for x_delta in 1..(self.width - x).min(max_length + x) {
+            for y_delta in 0..(self.height - y).saturating_sub(x_delta) {
+                // for x_delta in 1..(self.width - x) {
+                //     for y_delta in 0..(self.height - y) {
+                if self.is_rot_square(x as isize, y as isize, x_delta as isize, y_delta as isize) {
                     // println!("valid sq");
                     rot_sq_count += 1;
                 }
@@ -124,13 +124,10 @@ impl Grid {
         rot_sq_count
     }
 
-    fn is_rot_square(&self, xs: (isize, isize), ys: (isize, isize)) -> bool {
-        let x_diff = xs.1 - xs.0;
-        let y_diff = ys.1 - ys.0;
-        let coord_1 = (xs.0, ys.0);
-        let coord_2 = (xs.1, ys.1);
-        let coord_3 = (xs.0 + x_diff - y_diff, ys.0 + x_diff + y_diff);
-        let coord_4 = (xs.0 - y_diff, ys.0 + x_diff);
+    fn is_rot_square(&self, x: isize, y: isize, x_delta: isize, y_delta: isize) -> bool {
+        let coord_2 = (x + x_delta, y + y_delta);
+        let coord_3 = (x + x_delta - y_delta, y + x_delta + y_delta);
+        let coord_4 = (x - y_delta, y + x_delta);
         // dbg!(xs, ys);
         // dbg!(x_diff);
         // dbg!(y_diff);
@@ -187,7 +184,7 @@ mod tests {
         dbg!(&grid);
         assert_eq!(grid.width, 5);
         assert_eq!(grid.height, 5);
-        assert!(grid.is_rot_square((1, 4), (0, 1)));
+        assert!(grid.is_rot_square(1, 0, 3, 1));
         assert_eq!(grid.rot_squares_with_top_at(1, 0), 1);
         assert_eq!(grid.num_of_rot_squares(), 1);
         // assert_eq!(grid.rectangles_with_top_left_at(0, 0), 1);
