@@ -16,22 +16,21 @@ pub fn solve_pt1(input_file: &str) -> u64 {
 }
 
 pub fn solve_pt2(input_file: &str) -> u64 {
-    0
+    let grid = Grid::from(input_file);
+    grid.num_of_rot_squares()
 }
 
 pub fn solve(input_file: &str) -> (u64, u64) {
     let grid = Grid::from(input_file);
-    (grid.num_of_squares(), 0)
+    (grid.num_of_squares(), grid.num_of_rot_squares())
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    const EXAMPLE_PT1: u64 = 0;
-    const EXAMPLE_PT2: u64 = 0;
     const ACTUAL_PT1: u64 = 316;
-    const ACTUAL_PT2: u64 = 0;
+    const ACTUAL_PT2: u64 = 1273;
 
     #[test]
     fn example_pt1_1() {
@@ -165,6 +164,19 @@ mod tests {
 #####"
             ),
             30
+        );
+    }
+
+    fn example_pt2_1() {
+        assert_eq!(
+            solve_pt2(
+                r"#...#
+.....
+.....
+.....
+#...#"
+            ),
+            1
         );
     }
 
