@@ -110,7 +110,8 @@ impl Grid {
             return 0;
         }
         let mut rot_sq_count = 0;
-        for x2 in x + 1..self.width {
+        let max_length = (self.width - x).min(self.height - y);
+        for x2 in x + 1..(self.width).min(max_length + x) {
             for y2 in y..self.height {
                 let x2 = x2 as isize;
                 let y2 = y2 as isize;
@@ -124,8 +125,6 @@ impl Grid {
     }
 
     fn is_rot_square(&self, xs: (isize, isize), ys: (isize, isize)) -> bool {
-        let x = xs.0;
-        let y = ys.0;
         let x_diff = xs.1 - xs.0;
         let y_diff = ys.1 - ys.0;
         let coord_1 = (xs.0, ys.0);
