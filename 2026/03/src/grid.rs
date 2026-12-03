@@ -26,7 +26,7 @@ impl Debug for Grid {
 
 impl From<&str> for Grid {
     fn from(value: &str) -> Self {
-        let value = value.as_bytes();
+        let value = value.trim_ascii_end().as_bytes();
         let mut grid = Vec::with_capacity(200);
         let mut curr_line = Vec::with_capacity(200);
         let mut i = 0;
@@ -70,19 +70,41 @@ impl Grid {
         if !self.is_tree_at(x, y) {
             return 0;
         }
-        let mut square_count = 0;
+        let mut sq_count = 0;
+        let remaining_width = self.width - x - 1;
+        let remaining_height = self.height - y - 1;
+        let biggest_square_length = remaining_width.min(remaining_height);
+        for sq_len in 1..=biggest_square_length {
+            let x2 = x + sq_len;
+            let y2 = y + sq_len;
+            // println!("Examining ({x}, {y}), ({x2}, {y}), ({x}, {y2}), ({x2}, {y2})");
+            if self.is_rectangle((x, x2), (y, y2)) {
+                // println!("valid sq");
+                sq_count += 1;
+            }
+        }
+        sq_count
+    }
+
+    fn rectangles_with_top_left_at(&self, x: usize, y: usize) -> u64 {
+        if !self.is_tree_at(x, y) {
+            return 0;
+        }
+        let mut rec_count = 0;
         for x2 in x + 1..self.width {
             for y2 in y + 1..self.height {
-                if self.is_square((x, x2), (y, y2)) {
-                    println!("Square found at ({x}, {y}), ({x2}, {y}), ({x}, {y2}), ({x2}, {y2})");
-                    square_count += 1;
+                if self.is_rectangle((x, x2), (y, y2)) {
+                    // println!(
+                    //     "Rectangle found at ({x}, {y}), ({x2}, {y}), ({x}, {y2}), ({x2}, {y2})"
+                    // );
+                    rec_count += 1;
                 }
             }
         }
-        square_count
+        rec_count
     }
 
-    fn is_square(&self, xs: (usize, usize), ys: (usize, usize)) -> bool {
+    fn is_rectangle(&self, xs: (usize, usize), ys: (usize, usize)) -> bool {
         self.is_tree_at(xs.0, ys.0)
             && self.is_tree_at(xs.1, ys.0)
             && self.is_tree_at(xs.0, ys.1)
@@ -103,11 +125,12 @@ mod tests {
 ..#..
 #...#",
         );
+        dbg!(&grid);
         assert_eq!(grid.width, 5);
         assert_eq!(grid.height, 5);
         assert!(grid.is_tree_at(2, 3));
-        assert!(grid.is_square((0, 4), (0, 4)));
-        assert_eq!(grid.squares_with_top_left_at(0, 0), 1);
+        assert!(grid.is_rectangle((0, 4), (0, 4)));
+        assert_eq!(grid.rectangles_with_top_left_at(0, 0), 1);
         assert_eq!(grid.num_of_squares(), 1);
     }
 }

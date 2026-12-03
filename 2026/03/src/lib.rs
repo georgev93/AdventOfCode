@@ -12,7 +12,6 @@ use crate::{file_parser::FileParser, grid::Grid};
 
 pub fn solve_pt1(input_file: &str) -> u64 {
     let grid = Grid::from(input_file);
-    dbg!(&grid);
     grid.num_of_squares()
 }
 
@@ -21,7 +20,8 @@ pub fn solve_pt2(input_file: &str) -> u64 {
 }
 
 pub fn solve(input_file: &str) -> (u64, u64) {
-    (0, 0)
+    let grid = Grid::from(input_file);
+    (grid.num_of_squares(), 0)
 }
 
 #[cfg(test)]
@@ -30,16 +30,8 @@ mod tests {
 
     const EXAMPLE_PT1: u64 = 0;
     const EXAMPLE_PT2: u64 = 0;
-    const ACTUAL_PT1: u64 = 0;
+    const ACTUAL_PT1: u64 = 316;
     const ACTUAL_PT2: u64 = 0;
-
-    // #[test]
-    // fn example() {
-    //     let my_file = FileParser::new("data/example.txt");
-    //     let (part_1, part_2) = solve(my_file.get_str());
-    //     assert_eq!(part_1, EXAMPLE_PT1);
-    //     assert_eq!(part_2, EXAMPLE_PT2);
-    // }
 
     #[test]
     fn example_pt1_1() {
@@ -160,6 +152,19 @@ mod tests {
 #.#.#"
             ),
             5
+        );
+    }
+
+    fn example_pt1_10() {
+        assert_eq!(
+            solve_pt1(
+                r"#####
+#####
+#####
+#####
+#####"
+            ),
+            30
         );
     }
 
