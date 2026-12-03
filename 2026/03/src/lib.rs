@@ -17,12 +17,16 @@ pub fn solve_pt1(input_file: &str) -> u64 {
 
 pub fn solve_pt2(input_file: &str) -> u64 {
     let grid = Grid::from(input_file);
-    grid.num_of_rot_squares()
+    grid.num_of_rot_squares() + grid.num_of_squares()
 }
 
 pub fn solve(input_file: &str) -> (u64, u64) {
     let grid = Grid::from(input_file);
-    (grid.num_of_squares(), grid.num_of_rot_squares())
+    let straight_squares = grid.num_of_squares();
+    (
+        straight_squares,
+        straight_squares + grid.num_of_rot_squares(),
+    )
 }
 
 #[cfg(test)]

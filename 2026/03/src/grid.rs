@@ -52,23 +52,24 @@ impl From<&str> for Grid {
 }
 
 impl Grid {
-    fn is_tree_at(&self, x: isize, y: isize) -> Option<bool> {
-        if x.is_negative() || y.is_negative() {
-            return None;
-        }
+    fn is_tree_at(&self, x: isize, y: isize) -> bool {
+        // self.trees[y as usize][x as usize]
+        // if x.is_negative() || y.is_negative() {
+        //     return false;
+        // }
         let x = x as usize;
         let y = y as usize;
         if x >= self.width || y >= self.height {
-            None
+            false
         } else {
-            Some(self.trees[y][x])
+            self.trees[y][x]
         }
     }
 
     pub fn num_of_squares(&self) -> u64 {
         let mut counter = 0;
-        for x in 0..self.width {
-            for y in 0..self.height {
+        for x in 0..(self.width - 1) {
+            for y in 0..(self.height - 1) {
                 counter += self.squares_with_top_left_at(x, y);
             }
         }
@@ -77,8 +78,8 @@ impl Grid {
 
     pub fn num_of_rot_squares(&self) -> u64 {
         let mut counter = 0;
-        for x in 0..self.width {
-            for y in 0..self.height {
+        for x in 0..(self.width - 1) {
+            for y in 0..(self.height - 1) {
                 counter += self.rot_squares_with_top_at(x, y);
             }
         }
@@ -86,7 +87,7 @@ impl Grid {
     }
 
     fn squares_with_top_left_at(&self, x: usize, y: usize) -> u64 {
-        if !self.is_tree_at(x as isize, y as isize).unwrap() {
+        if !self.is_tree_at(x as isize, y as isize) {
             return 0;
         }
         let mut sq_count = 0;
@@ -106,13 +107,13 @@ impl Grid {
     }
 
     fn rot_squares_with_top_at(&self, x: usize, y: usize) -> u64 {
-        if !self.is_tree_at(x as isize, y as isize).unwrap() {
+        if !self.is_tree_at(x as isize, y as isize) {
             return 0;
         }
         let mut rot_sq_count = 0;
         let max_length = (self.width - x).min(self.height - y);
         for x_delta in 1..(self.width - x).min(max_length + x) {
-            for y_delta in 0..(self.height - y).saturating_sub(x_delta) {
+            for y_delta in 1..(self.height - y).saturating_sub(x_delta) {
                 // for x_delta in 1..(self.width - x) {
                 //     for y_delta in 0..(self.height - y) {
                 if self.is_rot_square(x as isize, y as isize, x_delta as isize, y_delta as isize) {
@@ -138,15 +139,13 @@ impl Grid {
         // dbg!(self.is_tree_at(coord_2.0, coord_2.1));
         // dbg!(self.is_tree_at(coord_3.0, coord_3.1));
         // dbg!(self.is_tree_at(coord_4.0, coord_4.1));
-        self.is_tree_at(coord_2.0, coord_2.1).unwrap_or(false)
-            && self.is_tree_at(coord_3.0, coord_3.1).unwrap_or(false)
-            && self.is_tree_at(coord_4.0, coord_4.1).unwrap_or(false)
+        self.is_tree_at(coord_2.0, coord_2.1)
+            && self.is_tree_at(coord_3.0, coord_3.1)
+            && self.is_tree_at(coord_4.0, coord_4.1)
     }
 
     fn is_rectangle(&self, xs: (isize, isize), ys: (isize, isize)) -> bool {
-        self.is_tree_at(xs.1, ys.0).unwrap_or(false)
-            && self.is_tree_at(xs.0, ys.1).unwrap_or(false)
-            && self.is_tree_at(xs.1, ys.1).unwrap_or(false)
+        self.is_tree_at(xs.1, ys.0) && self.is_tree_at(xs.0, ys.1) && self.is_tree_at(xs.1, ys.1)
     }
 }
 
@@ -166,7 +165,7 @@ mod tests {
         dbg!(&grid);
         assert_eq!(grid.width, 5);
         assert_eq!(grid.height, 5);
-        assert!(grid.is_tree_at(2, 3).unwrap());
+        assert!(grid.is_tree_at(2, 3));
         assert!(grid.is_rectangle((0, 4), (0, 4)));
         // assert_eq!(grid.rectangles_with_top_left_at(0, 0), 1);
         assert_eq!(grid.num_of_squares(), 1);
