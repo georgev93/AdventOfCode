@@ -1,3 +1,5 @@
+mod grid;
+
 use std::sync::{
     Arc,
     atomic::{AtomicU64, Ordering},
@@ -6,10 +8,12 @@ use std::sync::{
 use std::thread;
 
 pub mod file_parser;
-use crate::file_parser::FileParser;
+use crate::{file_parser::FileParser, grid::Grid};
 
 pub fn solve_pt1(input_file: &str) -> u64 {
-    0
+    let grid = Grid::from(input_file);
+    dbg!(&grid);
+    grid.num_of_squares()
 }
 
 pub fn solve_pt2(input_file: &str) -> u64 {
@@ -29,19 +33,134 @@ mod tests {
     const ACTUAL_PT1: u64 = 0;
     const ACTUAL_PT2: u64 = 0;
 
+    // #[test]
+    // fn example() {
+    //     let my_file = FileParser::new("data/example.txt");
+    //     let (part_1, part_2) = solve(my_file.get_str());
+    //     assert_eq!(part_1, EXAMPLE_PT1);
+    //     assert_eq!(part_2, EXAMPLE_PT2);
+    // }
+
     #[test]
-    fn example() {
-        let my_file = FileParser::new("data/example.txt");
-        let (part_1, part_2) = solve(my_file.get_str());
-        assert_eq!(part_1, EXAMPLE_PT1);
-        assert_eq!(part_2, EXAMPLE_PT2);
+    fn example_pt1_1() {
+        assert_eq!(
+            solve_pt1(
+                r"#...#
+.....
+.....
+.....
+#...#"
+            ),
+            1
+        );
     }
 
     #[test]
-    fn example_pts() {
-        let my_file = FileParser::new("data/example.txt");
-        assert_eq!(solve_pt1(my_file.get_str()), EXAMPLE_PT1);
-        assert_eq!(solve_pt2(my_file.get_str()), EXAMPLE_PT2);
+    fn example_pt1_2() {
+        assert_eq!(
+            solve_pt1(
+                r".#..#
+.....
+.....
+.#..#
+....."
+            ),
+            1
+        );
+    }
+
+    #[test]
+    fn example_pt1_3() {
+        assert_eq!(
+            solve_pt1(
+                r".....
+.....
+.##..
+.##..
+....."
+            ),
+            1
+        );
+    }
+
+    #[test]
+    fn example_pt1_4() {
+        assert_eq!(
+            solve_pt1(
+                r"#.###
+.##.#
+##.##
+.#.#.
+.##.#"
+            ),
+            1
+        );
+    }
+
+    fn example_pt1_5() {
+        assert_eq!(
+            solve_pt1(
+                r"#..#
+.##.
+.##.
+#..#"
+            ),
+            2
+        );
+    }
+
+    fn example_pt1_6() {
+        assert_eq!(
+            solve_pt1(
+                r"#...#
+.....
+..#.#
+.....
+#.#.#"
+            ),
+            2
+        );
+    }
+
+    fn example_pt1_7() {
+        assert_eq!(
+            solve_pt1(
+                r"#...#..
+.......
+..#...#
+.......
+#...#..
+.......
+..#...#"
+            ),
+            2
+        );
+    }
+
+    fn example_pt1_8() {
+        assert_eq!(
+            solve_pt1(
+                r".##..
+.##.#
+.....
+#.##.
+..##."
+            ),
+            2
+        );
+    }
+
+    fn example_pt1_9() {
+        assert_eq!(
+            solve_pt1(
+                r"#.#.#
+.....
+#.#.#
+.....
+#.#.#"
+            ),
+            5
+        );
     }
 
     #[test]
