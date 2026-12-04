@@ -8,16 +8,8 @@ use barcodes::min_to_fix_barcode;
 
 pub fn solve_pt1(input_file: &str) -> u64 {
     let mut output = 0;
-    let mut sorted_lines = Vec::new();
     for line in input_file.lines() {
-        let num = min_to_fix_barcode(line);
-        sorted_lines.push((num, line));
-        output += barcodes::min_to_fix_barcode(line);
-    }
-
-    sorted_lines.sort();
-    for (num, line) in sorted_lines {
-        println!("{num}: {line}");
+        output += min_to_fix_barcode(line);
     }
     output
 }
@@ -35,7 +27,7 @@ mod tests {
     use super::*;
 
     const EXAMPLE_PT1: u64 = 16;
-    const ACTUAL_PT1: u64 = 0; // 7889 too low
+    const ACTUAL_PT1: u64 = 7920;
     const ACTUAL_PT2: u64 = 0;
 
     // #[test]

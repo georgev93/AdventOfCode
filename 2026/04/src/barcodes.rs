@@ -1,52 +1,17 @@
 pub fn min_to_fix_barcode(input: impl AsRef<str>) -> u64 {
     let input = input.as_ref();
     let input_len = input.len();
-    for pattern_len in 1.max(unique_chars(input))..input_len {
+    'outer: for pattern_len in 1.max(unique_chars(input))..input_len {
         let input_chunks = input.as_bytes().chunks(pattern_len).collect::<Vec<_>>();
-        let mut chunks_match = true;
+        let mut pattern = BCPattern::from(input_chunks[0]);
         for &chunk in input_chunks.iter().skip(1) {
-            chunks_match &= strs_match(chunk, input_chunks[0]);
+            if !pattern.check_against(chunk) {
+                continue 'outer;
+            }
         }
-        if !chunks_match {
-            continue;
-        }
-        let rev_input = input.as_bytes().iter().rev().copied().collect::<Vec<u8>>();
-        let rev_input_chunks = rev_input.chunks(pattern_len).collect::<Vec<_>>();
-        for &chunk in rev_input_chunks.iter().skip(1) {
-            chunks_match &= strs_match(chunk, rev_input_chunks[0]);
-        }
-        if chunks_match {
-            return pattern_len as u64;
-        }
-        // if input
-        //     .as_bytes()
-        //     .chunks(pattern_len)
-        //     .collect::<Vec<_>>()
-        //     .windows(2)
-        //     .all(|w| strs_match(w[0], w[1]))
-        // {
-        //     return pattern_len as u64;
-        // }
-        // let input_as_bytes = unsafe { input.chars() };
-        // let input_windows = input_as_bytes.windows(pattern_len).collect::<Vec<_>>();
-        // dbg!(pattern_len);
-        // dbg!(input_windows);
+        return pattern_len as u64;
     }
     input.len() as u64
-}
-
-fn strs_match(a_str: impl AsRef<[u8]>, b_str: impl AsRef<[u8]>) -> bool {
-    let b_chars = b_str.as_ref();
-    for (i, &a) in a_str.as_ref().iter().enumerate() {
-        if i >= b_chars.len() {
-            return true;
-        }
-        let b = b_chars[i];
-        if a != b'?' && b != b'?' && a != b {
-            return false;
-        }
-    }
-    true
 }
 
 fn unique_chars(input: impl AsRef<str>) -> usize {
@@ -89,19 +54,55 @@ fn unique_chars(input: impl AsRef<str>) -> usize {
     output
 }
 
+pub struct BCPattern(Vec<u8>);
+
+impl BCPattern {
+    fn check_against(&mut self, other_str: impl AsRef<[u8]>) -> bool {
+        let other_chars = other_str.as_ref();
+        let mut new_pattern = self.0.clone();
+
+        for (i, &p_char) in self.0.iter().enumerate() {
+            if i >= other_chars.len() {
+                return true;
+            }
+            let other_char = other_chars[i];
+            if other_char == b'?' {
+                continue;
+            } else if p_char == b'?' {
+                new_pattern[i] = other_char;
+            } else if p_char != other_char {
+                return false;
+            }
+        }
+        self.0 = new_pattern;
+        true
+    }
+}
+
+impl<T: AsRef<[u8]>> From<T> for BCPattern {
+    fn from(value: T) -> Self {
+        Self(value.as_ref().to_owned())
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
     fn strs_match_tests() {
-        assert!(strs_match("aaa", "aaa"));
-        assert!(strs_match("a?a", "aaa"));
-        assert!(strs_match("aaa", "?aa"));
-        assert!(strs_match("aaa", "aa"));
-        assert!(!strs_match("aba", "aa"));
-        assert!(!strs_match("aba", "aaa"));
-        assert!(!strs_match("aba", "?aa"));
+        assert!(BCPattern::from("aaa").check_against("aaa"));
+        assert!(BCPattern::from("a?a").check_against("aaa"));
+        assert!(BCPattern::from("aaa").check_against("?aa"));
+        assert!(BCPattern::from("aaa").check_against("aa"));
+        assert!(!BCPattern::from("aba").check_against("aa"));
+        assert!(!BCPattern::from("aba").check_against("aaa"));
+
+        let mut patt = BCPattern::from("a?b?");
+        assert!(patt.check_against("a?bb"));
+        assert_eq!(patt.0, "a?bb".as_bytes());
+        assert!(!patt.check_against("aaab"));
+        assert_eq!(patt.0, "a?bb".as_bytes());
     }
 
     #[test]
@@ -138,9 +139,4 @@ mod tests {
     fn my_tests_1() {
         assert_eq!(min_to_fix_barcode("????ggb"), 3);
     }
-
-    // #[test]
-    // fn my_tests_1() {
-    //     assert_eq!(min_to_fix_barcode("????ggb"), 3);
-    // }
 }
