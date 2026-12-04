@@ -3,30 +3,29 @@ name = "aoc_2025_xx"
 version = "0.1.0"
 edition = "2024"
 
-[dev-dependencies]
-criterion = "0.8.0"
-
 [[bench]]
-name = "my_bench"
 harness = false
+name = "my_bench"
+
+[dev-dependencies]
+criterion = "0.8.2"
 
 [lints.rust]
 dead_code = "allow"
-unused_variables = "allow"
 unused_imports = "allow"
+unused_variables = "allow"
 
-[profile.release]        # default release profile
+[profile.release]  # default release profile
 opt-level = 3
+strip = true
 lto = "fat"
 # codegen-units = 1
 panic = "abort"
-strip = true
 
-[profile.fast]           # custom profile for maximum speed
+[profile.fast]  # custom profile for maximum speed
 inherits = "release"
 
-[profile.small]          # custom profile for smallest size
+[profile.small]  # custom profile for smallest size
 inherits = "release"
 opt-level = "z"
 lto = true
-

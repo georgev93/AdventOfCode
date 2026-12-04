@@ -1,10 +1,3 @@
-use std::sync::{
-    Arc,
-    atomic::{AtomicU64, Ordering},
-};
-
-use std::thread;
-
 pub mod file_parser;
 use crate::file_parser::FileParser;
 
