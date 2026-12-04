@@ -15,7 +15,7 @@ pub fn solve_pt1(input_file: &str) -> u64 {
 }
 
 pub fn solve_pt2(input_file: &str) -> u64 {
-    0
+    min_to_fix_barcode(input_file.replace("\n", ""))
 }
 
 pub fn solve(input_file: &str) -> (u64, u64) {
@@ -28,7 +28,7 @@ mod tests {
 
     const EXAMPLE_PT1: u64 = 16;
     const ACTUAL_PT1: u64 = 7920;
-    const ACTUAL_PT2: u64 = 0;
+    const ACTUAL_PT2: u64 = 1912;
 
     // #[test]
     // fn actual() {
@@ -47,6 +47,12 @@ mod tests {
 
     #[test]
     fn example_pt1() {
+        let my_file = FileParser::new("data/example.txt");
+        assert_eq!(solve_pt1(my_file.get_str()), EXAMPLE_PT1);
+    }
+
+    #[test]
+    fn example_pt2() {
         let my_file = FileParser::new("data/example.txt");
         assert_eq!(solve_pt1(my_file.get_str()), EXAMPLE_PT1);
     }
