@@ -73,7 +73,6 @@ impl Microwave {
             }
             hashset.extend(new_nums);
         }
-        dbg!(&hashset);
         self.possible_4_nums = hashset.into_iter().collect();
     }
 
