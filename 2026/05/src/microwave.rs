@@ -1,12 +1,16 @@
 mod button;
 
+use std::collections::BTreeSet;
+
 use button::Button;
 
 #[derive(Debug)]
 pub struct Microwave {
     buttons: Vec<Button>,
-    possible_press_combos: Vec<Vec<Button>>,
-    possible_nums: Vec<u64>,
+    possible_3_press_combos: Vec<Vec<Button>>,
+    possible_4_press_combos: Vec<Vec<Button>>,
+    possible_3_nums: Vec<u64>,
+    possible_4_nums: Vec<u64>,
 }
 
 impl<T: AsRef<str>> From<T> for Microwave {
@@ -24,14 +28,20 @@ impl<T: AsRef<str>> From<T> for Microwave {
         let second_button_press = extend(&first_button_press, &buttons);
         let third_button_press = extend(&second_button_press, &buttons);
 
-        let mut possible_press_combos = first_button_press;
-        possible_press_combos.extend(second_button_press);
-        possible_press_combos.extend(third_button_press);
+        let mut possible_3_press_combos = first_button_press;
+        possible_3_press_combos.extend(second_button_press);
+        possible_3_press_combos.extend(third_button_press.clone());
+
+        let mut possible_4_press_combos = possible_3_press_combos.clone();
+        let fourth_button_press = extend(&third_button_press, &buttons);
+        possible_4_press_combos.extend(fourth_button_press);
 
         Self {
             buttons,
-            possible_press_combos,
-            possible_nums: Vec::new(),
+            possible_3_press_combos,
+            possible_4_press_combos,
+            possible_3_nums: Vec::new(),
+            possible_4_nums: Vec::new(),
         }
     }
 }
@@ -44,21 +54,37 @@ impl Microwave {
             .collect::<Vec<_>>()
     }
 
-    pub fn press_all_possibilities(&mut self) {
-        for combo in &self.possible_press_combos {
+    pub fn press_all_3_possibilities(&mut self) {
+        for combo in &self.possible_3_press_combos {
             let mut num = 0;
             for button in combo {
                 num = button.press_on(num);
             }
-            self.possible_nums.push(num);
+            self.possible_3_nums.push(num);
         }
     }
 
-    pub fn get_sum(&mut self) -> u64 {
-        self.possible_nums.sort();
-        self.possible_nums.dedup();
-        dbg!(&self);
-        self.possible_nums.iter().sum()
+    pub fn press_all_4_possibilities(&mut self) {
+        let mut hashset: BTreeSet<u64> = self.possible_3_nums.iter().cloned().collect();
+        loop {
+            let new_nums = new_nums(&hashset, &self.buttons);
+            if new_nums.is_empty() {
+                break;
+            }
+            hashset.extend(new_nums);
+        }
+        dbg!(&hashset);
+        self.possible_4_nums = hashset.into_iter().collect();
+    }
+
+    pub fn get_3_sum(&mut self) -> u64 {
+        self.possible_3_nums.sort();
+        self.possible_3_nums.dedup();
+        self.possible_3_nums.iter().sum()
+    }
+
+    pub fn get_4_sum(&mut self) -> u64 {
+        self.possible_4_nums.iter().sum()
     }
 }
 
@@ -75,6 +101,19 @@ fn extend(existing_combos: &[Vec<Button>], buttons: &[Button]) -> Vec<Vec<Button
         .collect()
 }
 
+fn new_nums(set: &BTreeSet<u64>, buttons: &[Button]) -> Vec<u64> {
+    let mut out = Vec::with_capacity(10000);
+    for num in set {
+        for button in buttons {
+            let butt_result = button.press_on(*num);
+            if butt_result < 10000 && !set.contains(&butt_result) {
+                out.push(butt_result);
+            }
+        }
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -88,7 +127,7 @@ mod tests {
         assert_eq!(mic.buttons[3], Button::Replace(1, 9));
         assert_eq!(mic.buttons[4], Button::Oct);
         assert_eq!(mic.buttons[5], Button::Bksp);
-        mic.press_all_possibilities();
-        assert_eq!(mic.get_sum(), 4268);
+        mic.press_all_3_possibilities();
+        assert_eq!(mic.get_3_sum(), 4268);
     }
 }

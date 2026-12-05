@@ -6,12 +6,15 @@ use microwave::Microwave;
 
 pub fn solve_pt1(input_file: &str) -> u64 {
     let mut mic = Microwave::from(input_file);
-    mic.press_all_possibilities();
-    mic.get_sum()
+    mic.press_all_3_possibilities();
+    mic.get_3_sum()
 }
 
 pub fn solve_pt2(input_file: &str) -> u64 {
-    0
+    let mut mic = Microwave::from(input_file);
+    mic.press_all_3_possibilities();
+    mic.press_all_4_possibilities();
+    mic.get_4_sum()
 }
 
 pub fn solve(input_file: &str) -> (u64, u64) {
@@ -23,9 +26,9 @@ mod tests {
     use super::*;
 
     const EXAMPLE_PT1: u64 = 4268;
-    const EXAMPLE_PT2: u64 = 0;
-    const ACTUAL_PT1: u64 = 8614; // 8614 too low
-    const ACTUAL_PT2: u64 = 0;
+    const EXAMPLE_PT2: u64 = 35332647;
+    const ACTUAL_PT1: u64 = 19411;
+    const ACTUAL_PT2: u64 = 40602650;
 
     // #[test]
     // fn example() {

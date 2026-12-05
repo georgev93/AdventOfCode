@@ -30,3 +30,6 @@ inherits = "release"
 opt-level = "z"
 lto = true
 
+[dependencies]
+rustc-hash = "2.1.4"
+
