@@ -1,4 +1,6 @@
-#[derive(Debug, Clone, PartialEq, Eq)]
+use std::fmt::Debug;
+
+#[derive(Clone, PartialEq, Eq)]
 pub enum Button {
     Num(u64),
     Mult(u64),
@@ -9,10 +11,23 @@ pub enum Button {
     None,
 }
 
+impl Debug for Button {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Button::Num(n) => f.write_fmt(format_args!("Num({n})")),
+            Button::Mult(n) => f.write_fmt(format_args!("Mult({n})")),
+            Button::Div(n) => f.write_fmt(format_args!("Div({n})")),
+            Button::Bksp => f.write_str("Bksp"),
+            Button::Replace(a, b) => f.write_fmt(format_args!("Repl({a}, {b})")),
+            Button::Oct => f.write_str("Oct"),
+            Button::None => f.write_str("None"),
+        }
+    }
+}
+
 impl<T: AsRef<[u8]>> From<T> for Button {
     fn from(value: T) -> Self {
         let value = value.as_ref().split(|&b| b == b']').next().unwrap();
-        dbg!(value);
         match value[0] {
             b'o' => Button::Oct,
             b'b' => Button::Bksp,
@@ -39,6 +54,9 @@ impl Button {
             Button::Div(n) => input_state / n,
             Button::Bksp => input_state / 10,
             Button::Replace(input, output) => {
+                if *input == 0 && input_state == 0 {
+                    return *output;
+                }
                 let mut out = 0;
                 let mut place_mult = 1;
                 while let state_place = (input_state / place_mult)
@@ -75,7 +93,7 @@ impl Button {
             Button::Mult(_) => false,
             Button::Div(_) => false,
             Button::Bksp => false,
-            Button::Replace(_, _) => false,
+            Button::Replace(_, _) => true,
             Button::Oct => false,
             Button::None => false,
         }
@@ -128,6 +146,7 @@ mod tests {
         assert_eq!(Button::Replace(2, 4).press_on(0), 0);
         assert_eq!(Button::Replace(1, 8).press_on(101), 808);
         assert_eq!(Button::Replace(2, 3).press_on(1234), 1334);
+        assert_eq!(Button::Replace(0, 9).press_on(0), 9);
     }
 
     #[test]

@@ -2,6 +2,7 @@ mod button;
 
 use button::Button;
 
+#[derive(Debug)]
 pub struct Microwave {
     buttons: Vec<Button>,
     possible_press_combos: Vec<Vec<Button>>,
@@ -56,6 +57,7 @@ impl Microwave {
     pub fn get_sum(&mut self) -> u64 {
         self.possible_nums.sort();
         self.possible_nums.dedup();
+        dbg!(&self);
         self.possible_nums.iter().sum()
     }
 }
