@@ -6,10 +6,8 @@ use rustc_hash::FxHashMap;
 pub struct Grid {
     nodes: Vec<Vec<usize>>,
     edge_length: usize,
-    middle_nodes: Vec<usize>,
-    edge_nodes: Vec<usize>,
-    corner_nodes: Vec<usize>,
     used_nodes: Vec<usize>,
+    middle_node: Option<usize>,
 }
 
 #[derive(Debug, Clone)]
@@ -43,147 +41,62 @@ impl<T: AsRef<str>> From<T> for Grid {
         }
 
         let mut used_nodes = Vec::with_capacity(nodes.len());
-        let mut corner_nodes = Vec::with_capacity(4);
-        let mut edge_nodes = Vec::with_capacity(nodes.len());
-        let mut middle_nodes = Vec::with_capacity(nodes.len());
         for (idx, node) in nodes.iter().enumerate() {
             if node.is_empty() {
                 continue;
             }
             used_nodes.push(idx);
-            match node.len() {
-                2 => corner_nodes.push(idx),
-                3 => edge_nodes.push(idx),
-                4 => middle_nodes.push(idx),
-                _ => panic!("AAAhhh"),
-            }
         }
 
         Self {
             nodes,
-            edge_length: ((edge_nodes.len() + 4) / 4) + 1,
-            middle_nodes,
-            edge_nodes,
-            corner_nodes,
+            edge_length: (used_nodes.len() as f64).sqrt() as usize,
             used_nodes,
+            middle_node: None,
         }
     }
 }
 
 impl Grid {
-    pub fn find_opposite_midpoints(&self) -> (usize, usize) {
-        let mut nodes_walked: Vec<usize> =
-            vec![self.corner_nodes[0], self.nodes[self.corner_nodes[0]][0]];
-
-        let midpoint_offset = self.edge_length.div_ceil(2);
-
-        for _ in 2..(midpoint_offset + (self.edge_length - 1) * 2) {
-            let last_node_num;
-            let curr_node_num;
-            if let [.., last_node_num_temp, curr_node_num_temp] = nodes_walked.as_slice() {
-                last_node_num = *last_node_num_temp;
-                curr_node_num = *curr_node_num_temp;
-            } else {
-                panic!("Failed to get two elements while walking perimeter");
-            }
-            let last_node = &self.nodes[last_node_num];
-            let curr_node = &self.nodes[curr_node_num];
-            for connected_node_num in curr_node {
-                if !self.is_middle_node(*connected_node_num) && *connected_node_num != last_node_num
-                {
-                    nodes_walked.push(*connected_node_num);
-                    break;
-                }
-            }
+    pub fn get_middle_node(&mut self) -> u64 {
+        if let Some(middle_node) = self.middle_node {
+            middle_node as u64
+        } else {
+            let middle_node = self.find_middle_node();
+            self.middle_node = Some(middle_node);
+            middle_node as u64
         }
-        let midpoint_offset = self.edge_length / 2;
-        let midpoint1 = nodes_walked[midpoint_offset];
-        let midpoint2 = nodes_walked[midpoint_offset + (self.edge_length - 1) * 2];
-        (midpoint1, midpoint2)
     }
 
-    fn is_corner_node(&self, node_num: usize) -> bool {
-        self.corner_nodes.binary_search(&node_num).is_ok()
-    }
-
-    fn is_middle_node(&self, node_num: usize) -> bool {
-        self.middle_nodes.binary_search(&node_num).is_ok()
-    }
-
-    fn path_find_in_middle(
-        &self,
-        current_num: usize,
-        last_num: usize,
-        target: usize,
-        current_length: usize,
-        max_length: usize,
-    ) -> Option<Vec<usize>> {
-        if current_length >= max_length {
-            return None;
-        }
-        for &connection in &self.nodes[current_num] {
-            if connection == last_num {
-                continue;
-            }
-            if connection == target {
-                return Some(vec![connection]);
-            }
-            if self.is_middle_node(connection)
-                && let Some(path_found) = self.path_find_in_middle(
-                    connection,
-                    current_num,
-                    target,
-                    current_length + 1,
-                    max_length,
-                )
-            {
-                let mut ret_val = path_found;
-                ret_val.push(connection);
-                return Some(ret_val);
-            }
-        }
-        None
-    }
-
-    pub fn find_middle_node(&mut self) -> u64 {
-        while self.used_nodes.len() > 1 {
-            let mut perimeter_node_nums = self
-                .used_nodes
+    fn find_middle_node(&self) -> usize {
+        let mut nodes = self.nodes.clone();
+        let mut used_nodes = self.used_nodes.clone();
+        while used_nodes.len() > 1 {
+            let perimeter_node_nums = used_nodes
                 .iter()
-                .filter(|&&n| self.nodes[n].len() < 4)
+                .filter(|&&n| nodes[n].len() < 4)
                 .cloned()
                 .collect::<Vec<_>>();
-            perimeter_node_nums.sort();
-            dbg!(&perimeter_node_nums);
             for &perimeter_node_num in perimeter_node_nums.iter() {
-                dbg!(&perimeter_node_num);
-                for connection in self.nodes[perimeter_node_num].clone() {
-                    dbg!(&connection);
-                    if self.is_middle_node(connection) {
-                        if let Some(position) = self.nodes[connection]
+                for connection in nodes[perimeter_node_num].clone() {
+                    if nodes[connection].len() == 4 {
+                        if let Some(position) = nodes[connection]
                             .iter()
                             .position(|&x| x == perimeter_node_num)
                         {
-                            dbg!(&position);
-                            self.nodes[connection].remove(position);
+                            nodes[connection].remove(position);
                         } else {
                             panic!("Didn't find connection at node");
                         }
                     }
                 }
-                self.nodes[perimeter_node_num].clear();
-                let used_nodes_position =
-                    self.used_nodes.binary_search(&perimeter_node_num).unwrap();
-                self.used_nodes.remove(used_nodes_position);
+                nodes[perimeter_node_num].clear();
+                let used_nodes_position = used_nodes.binary_search(&perimeter_node_num).unwrap();
+                used_nodes.remove(used_nodes_position);
             }
         }
-        self.used_nodes[0] as u64
+        used_nodes[0]
     }
-
-    // fn is_permiter_node(&self, node_num: usize) -> bool {
-    //     self.corner_nodes.binary_search(&node_num).is_ok()
-    //         || self.edge_nodes.binary_search(&node_num).is_ok()
-    // }
 }
 
 impl<T: AsRef<str>> From<T> for Node {
