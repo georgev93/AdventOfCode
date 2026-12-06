@@ -8,6 +8,8 @@ pub struct Grid {
     edge_length: usize,
     used_nodes: Vec<usize>,
     middle_node: Option<usize>,
+    organized_grid: Option<Vec<Vec<usize>>>,
+    nodes_with_dist_to_perim: Vec<Vec<usize>>,
 }
 
 #[derive(Debug, Clone)]
@@ -48,36 +50,41 @@ impl<T: AsRef<str>> From<T> for Grid {
             used_nodes.push(idx);
         }
 
+        let edge_length = (used_nodes.len() as f64).sqrt() as usize;
+
         Self {
             nodes,
-            edge_length: (used_nodes.len() as f64).sqrt() as usize,
+            edge_length,
             used_nodes,
             middle_node: None,
+            organized_grid: None,
+            nodes_with_dist_to_perim: Vec::with_capacity(edge_length.div_ceil(2)),
         }
     }
 }
 
 impl Grid {
-    pub fn get_middle_node(&mut self) -> u64 {
+    pub fn get_middle_node(&mut self) -> usize {
         if let Some(middle_node) = self.middle_node {
-            middle_node as u64
+            middle_node
         } else {
-            let middle_node = self.find_middle_node();
-            self.middle_node = Some(middle_node);
-            middle_node as u64
+            self.find_middle_node();
+            self.middle_node.unwrap()
         }
     }
 
-    fn find_middle_node(&self) -> usize {
+    fn find_middle_node(&mut self) {
         let mut nodes = self.nodes.clone();
         let mut used_nodes = self.used_nodes.clone();
-        while used_nodes.len() > 1 {
-            let perimeter_node_nums = used_nodes
-                .iter()
-                .filter(|&&n| nodes[n].len() < 4)
-                .cloned()
-                .collect::<Vec<_>>();
-            for &perimeter_node_num in perimeter_node_nums.iter() {
+        while !used_nodes.is_empty() {
+            self.nodes_with_dist_to_perim.push(
+                used_nodes
+                    .iter()
+                    .filter(|&&n| nodes[n].len() < 4)
+                    .cloned()
+                    .collect::<Vec<_>>(),
+            );
+            for &perimeter_node_num in self.nodes_with_dist_to_perim.last().unwrap().iter() {
                 for connection in nodes[perimeter_node_num].clone() {
                     if nodes[connection].len() == 4 {
                         if let Some(position) = nodes[connection]
@@ -95,8 +102,12 @@ impl Grid {
                 used_nodes.remove(used_nodes_position);
             }
         }
-        used_nodes[0]
+        self.middle_node = Some(self.nodes_with_dist_to_perim.last().unwrap()[0]);
     }
+
+    // fn organize_grid() {
+    //     let
+    // }
 }
 
 impl<T: AsRef<str>> From<T> for Node {
@@ -177,6 +188,6 @@ mod tests {
     #[test]
     fn parse() {
         let mut grid = Grid::from(file_parser::FileParser::new("data/example.txt").get_str());
-        assert_eq!(6, grid.find_middle_node());
+        assert_eq!(6, grid.get_middle_node());
     }
 }

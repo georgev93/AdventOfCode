@@ -10,7 +10,7 @@ pub fn solve_pt1(input_file: &str) -> u64 {
     // let (a, b) = grid.find_opposite_midpoints();
     // a as u64
     // dbg!(&grid);
-    grid.get_middle_node()
+    grid.get_middle_node() as u64
 }
 
 pub fn solve_pt2(input_file: &str) -> u64 {
