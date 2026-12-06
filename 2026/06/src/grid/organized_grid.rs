@@ -1,3 +1,6 @@
+use crate::grid::coords::coord_translater::CoordTranslator;
+use crate::grid::coords::{Coord, CoordTriplet};
+
 #[derive(Debug, Clone)]
 pub struct OrganizedGrid {
     nodes: Vec<Vec<Option<usize>>>,
@@ -77,6 +80,18 @@ impl OrganizedGrid {
             }
         }
         neighbors
+    }
+
+    pub fn get_2026(&self) -> Coord {
+        let input_triplet = CoordTriplet::new(&[
+            (self.one.unwrap().0, self.one.unwrap().1).into(),
+            (self.two.unwrap().0, self.two.unwrap().1).into(),
+            (self.three.unwrap().0, self.three.unwrap().1).into(),
+        ]);
+        let output_triplet =
+            CoordTriplet::new(&[(47, 30).into(), (29, 59).into(), (56, 35).into()]);
+        let translator = CoordTranslator::new(&input_triplet, &output_triplet);
+        translator.convert_coord_forward(&(self.year.unwrap().0, self.year.unwrap().1).into())
     }
 }
 

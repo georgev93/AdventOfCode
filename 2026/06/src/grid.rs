@@ -1,3 +1,4 @@
+mod coords;
 mod organized_grid;
 
 use rustc_hash::FxHashMap;
