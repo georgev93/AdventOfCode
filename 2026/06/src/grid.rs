@@ -110,75 +110,93 @@ impl Grid {
     pub fn organize_grid(&mut self) {
         let mut og = OrganizedGrid::new(self.edge_length);
         og.set_coord(self.get_middle_node(), 0, 0);
+        {
+            let dist_from_center = 1;
+            let mut node_num_vec = self
+                .nodes_with_dist_to_perim
+                .iter()
+                .rev()
+                .nth(1)
+                .unwrap()
+                .clone();
+            let positions: Vec<(isize, isize)> = vec![
+                (0, 1),
+                (1, 0),
+                (0, -1),
+                (-1, 0),
+                (-1, 1),
+                (1, 1),
+                (1, -1),
+                (-1, -1),
+            ];
+            for position in positions {
+                let neighbors = og.get_neighbors(position.0, position.1);
+                'find_neighbor: for neighbor in og.get_neighbors(position.0, position.1) {
+                    for &connection in &self.nodes[neighbor] {
+                        if !neighbors
+                            .iter()
+                            .all(|&n| self.nodes[connection].contains(&n))
+                        {
+                            continue;
+                        }
+                        if let Some(node_num_pos) =
+                            node_num_vec.iter().position(|&n| n == connection)
+                        {
+                            og.set_coord(connection, position.0, position.1);
+                            node_num_vec.remove(node_num_pos);
+                            break 'find_neighbor;
+                        }
+                    }
+                    dbg!("Should not make it here");
+                }
+            }
+        }
         for (dist_from_center, node_num_vec) in self
             .nodes_with_dist_to_perim
             .iter()
             .rev()
             .enumerate()
-            .skip(1)
+            .skip(2)
         {
-            dbg!(node_num_vec);
             let mut positions: Vec<(isize, isize)> = Vec::with_capacity(node_num_vec.len());
             let dist_from_center = dist_from_center as isize;
             let mut node_num_vec = node_num_vec.clone();
-            positions.extend((0..dist_from_center).map(|x| (x, -dist_from_center)));
-            positions
-                .extend(((-dist_from_center + 1)..dist_from_center).map(|y| (dist_from_center, y)));
-            positions
-                .extend(((-dist_from_center + 1)..dist_from_center).map(|x| (x, dist_from_center)));
-            positions.extend(
-                ((-dist_from_center + 1)..dist_from_center).map(|y| (-dist_from_center, y)),
-            );
-            positions.extend(((-dist_from_center + 1)..0).map(|x| (x, -dist_from_center)));
+            let walkout_patt: Vec<isize> = std::iter::once(0)
+                .chain((1..dist_from_center).flat_map(|i| [i, -i]))
+                .collect();
+            positions.extend(walkout_patt.iter().cloned().map(|x| (x, -dist_from_center)));
+            positions.extend(walkout_patt.iter().cloned().map(|y| (dist_from_center, y)));
+            positions.extend(walkout_patt.iter().cloned().map(|x| (x, dist_from_center)));
+            positions.extend(walkout_patt.iter().cloned().map(|y| (-dist_from_center, y)));
             positions.push((dist_from_center, dist_from_center));
             positions.push((-dist_from_center, dist_from_center));
             positions.push((dist_from_center, -dist_from_center));
             positions.push((-dist_from_center, -dist_from_center));
             for position in positions {
                 let neighbors = og.get_neighbors(position.0, position.1);
-                dbg!(&position);
-                dbg!(&neighbors);
                 'find_neighbor: for neighbor in og.get_neighbors(position.0, position.1) {
                     for &connection in &self.nodes[neighbor] {
-                        // dbg!(connection);
-                        if neighbors
+                        if !neighbors
                             .iter()
                             .all(|&n| self.nodes[connection].contains(&n))
                         {
-                            if let Some(node_num_pos) =
-                                node_num_vec.iter().position(|&n| n == connection)
-                            {
-                                dbg!("HIT");
-                                dbg!(connection);
-                                og.set_coord(connection, position.0, position.1);
-                                node_num_vec.remove(node_num_pos);
-                                break 'find_neighbor;
-                            } else {
-                                dbg!(connection);
-                                dbg!(neighbor);
-                                dbg!(node_num_vec);
-                                panic!("Could not get position");
-                            }
+                            continue;
                         }
-                        // if let Some(node_num_pos) =
-                        //     node_num_vec.iter().position(|&n| n == connection)
-                        // {
-                        //     dbg!(neighbor);
-                        //     dbg!(connection);
-                        //     dbg!(position);
-                        //     og.set_coord(connection, position.0, position.1);
-                        //     node_num_vec.remove(node_num_pos);
-                        //     break 'find_neighbor;
-                        // }
+                        if let Some(node_num_pos) =
+                            node_num_vec.iter().position(|&n| n == connection)
+                        {
+                            og.set_coord(connection, position.0, position.1);
+                            node_num_vec.remove(node_num_pos);
+                            break 'find_neighbor;
+                        }
                     }
                     dbg!("Should not make it here");
                 }
             }
-            dbg!(dist_from_center);
-            if dist_from_center > 1 {
-                dbg!(og);
-                panic!("Lets stop here");
-            }
+            // if dist_from_center > 2 {
+            //     dbg!(og);
+            //     panic!("Lets stop here");
+            // }
         }
         self.organized_grid = Some(og);
     }

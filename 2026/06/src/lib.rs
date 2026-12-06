@@ -13,7 +13,7 @@ pub fn solve_pt1(input_file: &str) -> u64 {
 pub fn solve_pt2(input_file: &str) -> u64 {
     let mut grid = Grid::from(input_file);
     grid.organize_grid();
-    dbg!(grid);
+    // dbg!(grid);
     0
 }
 
