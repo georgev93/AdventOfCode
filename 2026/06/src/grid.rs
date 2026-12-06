@@ -10,7 +10,7 @@ pub struct Grid {
     edge_length: usize,
     used_nodes: Vec<usize>,
     middle_node: Option<usize>,
-    organized_grid: Option<OrganizedGrid>,
+    pub organized_grid: Option<OrganizedGrid>,
     nodes_with_dist_to_perim: Vec<Vec<usize>>,
 }
 

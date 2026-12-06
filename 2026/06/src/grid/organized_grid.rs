@@ -2,6 +2,10 @@
 pub struct OrganizedGrid {
     nodes: Vec<Vec<Option<usize>>>,
     center: usize,
+    one: Option<(isize, isize)>,
+    two: Option<(isize, isize)>,
+    three: Option<(isize, isize)>,
+    year: Option<(isize, isize)>,
 }
 
 impl OrganizedGrid {
@@ -9,6 +13,10 @@ impl OrganizedGrid {
         Self {
             nodes: vec![vec![None; edge_length]; edge_length],
             center: edge_length / 2,
+            one: None,
+            two: None,
+            three: None,
+            year: None,
         }
     }
 
@@ -20,6 +28,13 @@ impl OrganizedGrid {
     }
 
     pub fn set_coord(&mut self, value: usize, x: isize, y: isize) {
+        match value {
+            1 => self.one = Some((x, y)),
+            2 => self.two = Some((x, y)),
+            3 => self.three = Some((x, y)),
+            2026 => self.year = Some((x, y)),
+            _ => {}
+        };
         self.nodes[(self.center as isize - y) as usize][(self.center as isize + x) as usize] =
             Some(value)
     }
