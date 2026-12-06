@@ -145,13 +145,39 @@ impl Grid {
         None
     }
 
-    pub fn find_middle_node(&self) -> u64 {
-        let (midpoint1, midpoint2) = self.find_opposite_midpoints();
-        let middle_path = self
-            .path_find_in_middle(midpoint1, midpoint1, midpoint2, 0, self.edge_length - 1)
-            .unwrap();
-
-        middle_path[middle_path.len() / 2] as u64
+    pub fn find_middle_node(&mut self) -> u64 {
+        while self.used_nodes.len() > 1 {
+            let mut perimeter_node_nums = self
+                .used_nodes
+                .iter()
+                .filter(|&&n| self.nodes[n].len() < 4)
+                .cloned()
+                .collect::<Vec<_>>();
+            perimeter_node_nums.sort();
+            dbg!(&perimeter_node_nums);
+            for &perimeter_node_num in perimeter_node_nums.iter() {
+                dbg!(&perimeter_node_num);
+                for connection in self.nodes[perimeter_node_num].clone() {
+                    dbg!(&connection);
+                    if self.is_middle_node(connection) {
+                        if let Some(position) = self.nodes[connection]
+                            .iter()
+                            .position(|&x| x == perimeter_node_num)
+                        {
+                            dbg!(&position);
+                            self.nodes[connection].remove(position);
+                        } else {
+                            panic!("Didn't find connection at node");
+                        }
+                    }
+                }
+                self.nodes[perimeter_node_num].clear();
+                let used_nodes_position =
+                    self.used_nodes.binary_search(&perimeter_node_num).unwrap();
+                self.used_nodes.remove(used_nodes_position);
+            }
+        }
+        self.used_nodes[0] as u64
     }
 
     // fn is_permiter_node(&self, node_num: usize) -> bool {
@@ -237,9 +263,7 @@ mod tests {
 
     #[test]
     fn parse() {
-        let grid = Grid::from(file_parser::FileParser::new("data/example.txt").get_str());
-        assert_eq!(grid.find_opposite_midpoints(), (5, 1));
-        assert_eq!(vec![1, 6], grid.path_find_in_middle(5, 5, 1, 0, 2).unwrap());
+        let mut grid = Grid::from(file_parser::FileParser::new("data/example.txt").get_str());
         assert_eq!(6, grid.find_middle_node());
     }
 }

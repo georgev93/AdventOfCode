@@ -6,7 +6,7 @@ use crate::file_parser::FileParser;
 use grid::Grid;
 
 pub fn solve_pt1(input_file: &str) -> u64 {
-    let grid = Grid::from(input_file);
+    let mut grid = Grid::from(input_file);
     // let (a, b) = grid.find_opposite_midpoints();
     // a as u64
     // dbg!(&grid);
@@ -27,7 +27,7 @@ mod tests {
 
     const EXAMPLE_PT1: u64 = 6;
     const EXAMPLE_PT2: u64 = 0;
-    const ACTUAL_PT1: u64 = 0;
+    const ACTUAL_PT1: u64 = 1533;
     const ACTUAL_PT2: u64 = 0;
 
     // #[test]
