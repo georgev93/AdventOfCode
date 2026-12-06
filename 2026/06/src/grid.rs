@@ -1,6 +1,8 @@
-use std::collections::BTreeSet;
+mod organized_grid;
 
 use rustc_hash::FxHashMap;
+
+use organized_grid::OrganizedGrid;
 
 #[derive(Debug)]
 pub struct Grid {
@@ -8,7 +10,7 @@ pub struct Grid {
     edge_length: usize,
     used_nodes: Vec<usize>,
     middle_node: Option<usize>,
-    organized_grid: Option<Vec<Vec<usize>>>,
+    organized_grid: Option<OrganizedGrid>,
     nodes_with_dist_to_perim: Vec<Vec<usize>>,
 }
 
@@ -105,9 +107,81 @@ impl Grid {
         self.middle_node = Some(self.nodes_with_dist_to_perim.last().unwrap()[0]);
     }
 
-    // fn organize_grid() {
-    //     let
-    // }
+    pub fn organize_grid(&mut self) {
+        let mut og = OrganizedGrid::new(self.edge_length);
+        og.set_coord(self.get_middle_node(), 0, 0);
+        for (dist_from_center, node_num_vec) in self
+            .nodes_with_dist_to_perim
+            .iter()
+            .rev()
+            .enumerate()
+            .skip(1)
+        {
+            dbg!(node_num_vec);
+            let mut positions: Vec<(isize, isize)> = Vec::with_capacity(node_num_vec.len());
+            let dist_from_center = dist_from_center as isize;
+            let mut node_num_vec = node_num_vec.clone();
+            positions.extend((0..dist_from_center).map(|x| (x, -dist_from_center)));
+            positions
+                .extend(((-dist_from_center + 1)..dist_from_center).map(|y| (dist_from_center, y)));
+            positions
+                .extend(((-dist_from_center + 1)..dist_from_center).map(|x| (x, dist_from_center)));
+            positions.extend(
+                ((-dist_from_center + 1)..dist_from_center).map(|y| (-dist_from_center, y)),
+            );
+            positions.extend(((-dist_from_center + 1)..0).map(|x| (x, -dist_from_center)));
+            positions.push((dist_from_center, dist_from_center));
+            positions.push((-dist_from_center, dist_from_center));
+            positions.push((dist_from_center, -dist_from_center));
+            positions.push((-dist_from_center, -dist_from_center));
+            for position in positions {
+                let neighbors = og.get_neighbors(position.0, position.1);
+                dbg!(&position);
+                dbg!(&neighbors);
+                'find_neighbor: for neighbor in og.get_neighbors(position.0, position.1) {
+                    for &connection in &self.nodes[neighbor] {
+                        // dbg!(connection);
+                        if neighbors
+                            .iter()
+                            .all(|&n| self.nodes[connection].contains(&n))
+                        {
+                            if let Some(node_num_pos) =
+                                node_num_vec.iter().position(|&n| n == connection)
+                            {
+                                dbg!("HIT");
+                                dbg!(connection);
+                                og.set_coord(connection, position.0, position.1);
+                                node_num_vec.remove(node_num_pos);
+                                break 'find_neighbor;
+                            } else {
+                                dbg!(connection);
+                                dbg!(neighbor);
+                                dbg!(node_num_vec);
+                                panic!("Could not get position");
+                            }
+                        }
+                        // if let Some(node_num_pos) =
+                        //     node_num_vec.iter().position(|&n| n == connection)
+                        // {
+                        //     dbg!(neighbor);
+                        //     dbg!(connection);
+                        //     dbg!(position);
+                        //     og.set_coord(connection, position.0, position.1);
+                        //     node_num_vec.remove(node_num_pos);
+                        //     break 'find_neighbor;
+                        // }
+                    }
+                    dbg!("Should not make it here");
+                }
+            }
+            dbg!(dist_from_center);
+            if dist_from_center > 1 {
+                dbg!(og);
+                panic!("Lets stop here");
+            }
+        }
+        self.organized_grid = Some(og);
+    }
 }
 
 impl<T: AsRef<str>> From<T> for Node {

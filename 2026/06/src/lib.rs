@@ -7,13 +7,13 @@ use grid::Grid;
 
 pub fn solve_pt1(input_file: &str) -> u64 {
     let mut grid = Grid::from(input_file);
-    // let (a, b) = grid.find_opposite_midpoints();
-    // a as u64
-    // dbg!(&grid);
     grid.get_middle_node() as u64
 }
 
 pub fn solve_pt2(input_file: &str) -> u64 {
+    let mut grid = Grid::from(input_file);
+    grid.organize_grid();
+    dbg!(grid);
     0
 }
 
@@ -28,7 +28,7 @@ mod tests {
     const EXAMPLE_PT1: u64 = 6;
     const EXAMPLE_PT2: u64 = 0;
     const ACTUAL_PT1: u64 = 1533;
-    const ACTUAL_PT2: u64 = 0;
+    const ACTUAL_PT2: u64 = 1;
 
     // #[test]
     // fn example() {
@@ -38,12 +38,12 @@ mod tests {
     //     assert_eq!(part_2, EXAMPLE_PT2);
     // }
 
-    // #[test]
-    // fn example_pts() {
-    //     let my_file = FileParser::new("data/example.txt");
-    //     assert_eq!(solve_pt1(my_file.get_str()), EXAMPLE_PT1);
-    //     assert_eq!(solve_pt2(my_file.get_str()), EXAMPLE_PT2);
-    // }
+    #[test]
+    fn example_pts() {
+        let my_file = FileParser::new("data/example.txt");
+        assert_eq!(solve_pt1(my_file.get_str()), EXAMPLE_PT1);
+        // assert_eq!(solve_pt2(my_file.get_str()), EXAMPLE_PT2);
+    }
 
     // #[test]
     // fn actual() {
@@ -57,6 +57,6 @@ mod tests {
     fn actual_pts() {
         let my_file = FileParser::new("data/input.txt");
         assert_eq!(solve_pt1(my_file.get_str()), ACTUAL_PT1);
-        // assert_eq!(solve_pt2(my_file.get_str()), ACTUAL_PT2);
+        assert_eq!(solve_pt2(my_file.get_str()), ACTUAL_PT2);
     }
 }
