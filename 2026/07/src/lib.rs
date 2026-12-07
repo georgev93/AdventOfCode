@@ -14,7 +14,7 @@ pub fn solve_pt1(input_file: &str) -> u64 {
     }
     let output = map.resolve_and_get("SHOVEL");
     dbg!(output);
-    map.find_x();
+    // map.find_x();
     1
 }
 
@@ -32,7 +32,7 @@ mod tests {
 
     const EXAMPLE_PT1: u64 = 1;
     const EXAMPLE_PT2: u64 = 0;
-    const ACTUAL_PT1: u64 = 0;
+    const ACTUAL_PT1: u64 = 1;
     const ACTUAL_PT2: u64 = 0;
 
     // #[test]

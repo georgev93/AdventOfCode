@@ -1,9 +1,24 @@
-use crate::{coord::Coord, locations::RelationType::Absolute};
+use std::ops::Neg;
+
+use crate::{
+    coord::Coord,
+    locations::RelationType::{Absolute, DistanceFrom},
+};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Distance {
     pub x_dist: i64,
     pub y_dist: i64,
+}
+
+impl Neg for Distance {
+    type Output = Self;
+    fn neg(self) -> Self::Output {
+        Self {
+            x_dist: -self.x_dist,
+            y_dist: -self.y_dist,
+        }
+    }
 }
 
 pub type RelationID = String;
@@ -13,6 +28,7 @@ pub enum RelationType {
     Absolute(Coord),
     DistanceFrom(RelationID, Distance),
     Between(RelationID, RelationID),
+    DoubleDist(RelationID, RelationID),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -52,6 +68,29 @@ impl<T: AsRef<str>> From<T> for Relation {
     }
 }
 
+impl Relation {
+    fn get_alternates(self) -> Vec<Self> {
+        match self.rel_type {
+            RelationType::Absolute(_) => vec![],
+            RelationType::DistanceFrom(other, dist) => vec![Self {
+                id: other,
+                rel_type: DistanceFrom(self.id, -dist),
+            }],
+            RelationType::DoubleDist(_, _) => panic!("Should not be needed"),
+            RelationType::Between(a, b) => vec![
+                Self {
+                    id: a.clone(),
+                    rel_type: RelationType::DoubleDist(b.clone(), self.id.clone()),
+                },
+                Self {
+                    id: b,
+                    rel_type: RelationType::DoubleDist(a, self.id),
+                },
+            ],
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -62,6 +101,7 @@ mod tests {
         let expected_coord = Coord { x: 123, y: 456 };
         assert_eq!(line.id, "A");
         assert_eq!(line.rel_type, RelationType::Absolute(expected_coord));
+        assert!(line.get_alternates().is_empty());
     }
 
     #[test]
@@ -76,6 +116,18 @@ mod tests {
         assert_eq!(
             line.rel_type,
             RelationType::DistanceFrom(expected_dist_to, expected_dist)
+        );
+
+        let expected_inverted_distance = Distance {
+            x_dist: -17,
+            y_dist: 161,
+        };
+        let alternates = line.get_alternates();
+        assert_eq!(alternates.len(), 1);
+        assert_eq!(alternates[0].id, "A");
+        assert_eq!(
+            alternates[0].rel_type,
+            RelationType::DistanceFrom("B".to_owned(), expected_inverted_distance)
         );
     }
 
@@ -124,6 +176,19 @@ mod tests {
         assert_eq!(
             line.rel_type,
             RelationType::Between("F".to_owned(), "C".to_owned())
+        );
+
+        let alternates = line.get_alternates();
+        assert_eq!(alternates.len(), 2);
+        assert_eq!(alternates[0].id, "F");
+        assert_eq!(alternates[1].id, "C");
+        assert_eq!(
+            alternates[0].rel_type,
+            RelationType::DoubleDist("C".to_owned(), "SHOVEL".to_owned())
+        );
+        assert_eq!(
+            alternates[1].rel_type,
+            RelationType::DoubleDist("F".to_owned(), "SHOVEL".to_owned())
         );
     }
 

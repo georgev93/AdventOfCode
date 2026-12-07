@@ -18,6 +18,8 @@ impl Map {
     }
 
     pub fn resolve_and_get(&self, id: &str) -> Coord {
+        dbg!("Resolve and get");
+        dbg!(id);
         let current = self.get(id);
         match current {
             RelationType::Absolute(c) => c.to_owned(),
@@ -37,6 +39,7 @@ impl Map {
                 *current = RelationType::Absolute(calc_coord);
                 calc_coord
             }
+            RelationType::DoubleDist(_, _) => panic!("TODO"),
         }
     }
 
