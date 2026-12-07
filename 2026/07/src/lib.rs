@@ -1,9 +1,5 @@
-use std::sync::{
-    Arc,
-    atomic::{AtomicU64, Ordering},
-};
-
-use std::thread;
+mod coord;
+mod locations;
 
 pub mod file_parser;
 use crate::file_parser::FileParser;
