@@ -17,8 +17,8 @@ pub enum RelationType {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Relation {
-    id: RelationID,
-    rel_type: RelationType,
+    pub id: RelationID,
+    pub rel_type: RelationType,
 }
 
 impl<T: AsRef<str>> From<T> for Relation {
