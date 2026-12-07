@@ -48,19 +48,48 @@ impl Map {
         Usefulness::Useful
     }
 
-    pub fn resolve_and_get(&self, id: &str) -> Option<Coord> {
+    pub fn push_stronger_alternate(&mut self, relation: Relation) -> bool {
+        dbg!("Attempting");
+        dbg!(&relation);
+        let Some(existing_rel_type) = self.get(&relation.id) else {
+            panic!("how are we here");
+        };
+        if matches!(existing_rel_type, RelationType::Absolute(_)) {
+            let alternates = relation.get_alternates();
+            for alternate in alternates {
+                if let Some(existing_rel_type) = self.get(&alternate.id) {
+                    if matches!(existing_rel_type, RelationType::Absolute(_)) {
+                        continue;
+                    }
+                    self.push(alternate);
+                    return true;
+                }
+            }
+            return false;
+        }
+        self.push(relation);
+        true
+    }
+
+    pub fn resolve_and_get(&self, id: impl AsRef<str>, visited: Vec<String>) -> Option<Coord> {
+        let id = id.as_ref();
         let current = self.get_mut(id)?;
+        if visited.contains(&id.to_owned()) {
+            return None;
+        }
+        let mut visited = visited;
+        visited.push(id.to_owned());
         match current {
             RelationType::Absolute(c) => Some(c.to_owned()),
             RelationType::Between(a, b) => {
-                let a = self.resolve_and_get(a)?;
-                let b = self.resolve_and_get(b)?;
+                let a = self.resolve_and_get(a, visited.clone())?;
+                let b = self.resolve_and_get(b, visited)?;
                 let calc_coord = calculate_between(a, b);
                 *current = RelationType::Absolute(calc_coord);
                 Some(calc_coord)
             }
             RelationType::DistanceFrom(a, d) => {
-                let a = self.resolve_and_get(a)?;
+                let a = self.resolve_and_get(a, visited)?;
                 let calc_coord = Coord {
                     x: a.x + d.x_dist,
                     y: a.y + d.y_dist,
@@ -69,8 +98,8 @@ impl Map {
                 Some(calc_coord)
             }
             RelationType::DoubleDist(a, b) => {
-                let a = self.resolve_and_get(a)?;
-                let b = self.resolve_and_get(b)?;
+                let a = self.resolve_and_get(a, visited.clone())?;
+                let b = self.resolve_and_get(b, visited)?;
                 let calc_coord = calculate_double(a, b);
                 *current = RelationType::Absolute(calc_coord);
                 Some(calc_coord)
@@ -92,7 +121,7 @@ impl Map {
     pub fn resolve_all(&mut self) -> u64 {
         let mut hashset = FxHashSet::<Coord>::default();
         for id in self.0.keys() {
-            if let Some(id) = self.resolve_and_get(id) {
+            if let Some(id) = self.resolve_and_get(id, vec![]) {
                 hashset.insert(id);
             }
         }
@@ -182,7 +211,7 @@ impl Map {
         true
     }
 
-    pub fn find_x(&mut self) {
+    pub fn find_x(&mut self) -> bool {
         // self.remove_junk();
         // for _ in 0..10 {
         //     if !self.invert_bad_relations() {
@@ -191,7 +220,7 @@ impl Map {
         // }
         let mut hashset = FxHashSet::<Coord>::default();
         for id in self.0.keys() {
-            if let Some(id) = self.resolve_and_get(id) {
+            if let Some(id) = self.resolve_and_get(id, vec![]) {
                 hashset.insert(id);
             }
         }
@@ -204,6 +233,7 @@ impl Map {
         //     };
         // }
         for coord in &hashset {
+            dbg!(coord);
             if hashset.contains(&Coord {
                 x: coord.x + 1,
                 y: coord.y - 1,
@@ -217,9 +247,16 @@ impl Map {
                 x: coord.x - 1,
                 y: coord.y + 1,
             }) {
-                panic!("DONE");
+                return true;
             }
         }
+        false
+    }
+
+    pub fn find_actual_x(&mut self) -> bool {
+        let coord = self.get("X").unwrap();
+        dbg!(coord);
+        true
     }
 }
 
@@ -248,7 +285,7 @@ mod tests {
             id: "A".to_owned(),
             rel_type: RelationType::Absolute(Coord { x: 123, y: 456 }),
         });
-        let coord = map.resolve_and_get("A").unwrap();
+        let coord = map.resolve_and_get("A", vec![]).unwrap();
         assert_eq!(coord.x, 123);
         assert_eq!(coord.y, 456);
     }
@@ -268,7 +305,7 @@ mod tests {
             id: "C".to_owned(),
             rel_type: RelationType::Between("A".to_owned(), "B".to_owned()),
         });
-        let coord = map.resolve_and_get("C").unwrap();
+        let coord = map.resolve_and_get("C", vec![]).unwrap();
         assert_eq!(coord.x, 50);
         assert_eq!(coord.y, 100);
     }
@@ -290,7 +327,7 @@ mod tests {
                 },
             ),
         });
-        let coord = map.resolve_and_get("B").unwrap();
+        let coord = map.resolve_and_get("B", vec![]).unwrap();
         assert_eq!(coord.x, -30);
         assert_eq!(coord.y, 103);
     }
@@ -310,7 +347,7 @@ mod tests {
             id: "C".to_owned(),
             rel_type: RelationType::DoubleDist("A".to_owned(), "B".to_owned()),
         });
-        let coord = map.resolve_and_get("C").unwrap();
+        let coord = map.resolve_and_get("C", vec![]).unwrap();
         assert_eq!(coord.x, 200);
         assert_eq!(coord.y, 100);
     }

@@ -6,38 +6,55 @@ pub mod file_parser;
 
 use crate::file_parser::FileParser;
 use crate::locations::Relation;
-use crate::map::Map;
+use crate::map::{Map, Usefulness};
 
 pub fn solve_pt1(input_file: &str) -> u64 {
     let mut map = Map::default();
     for line in input_file.lines() {
         map.push(line.into());
     }
-    let output = map.resolve_and_get("SHOVEL");
+    let output = map.resolve_and_get("SHOVEL", vec![]);
     1
 }
 
 pub fn solve_pt2(input_file: &str) -> u64 {
     let mut map = Map::default();
-    let relations: Vec<Relation> = input_file.lines().map(|l| l.into()).collect::<Vec<_>>();
+    let mut relations: Vec<Relation> = input_file.lines().map(|l| l.into()).collect::<Vec<_>>();
     for relation in &relations {
         map.push(relation.clone());
     }
     let mut resolved_last = 0;
-    for i in 0..2 {
-        println!("Iteration: {i}");
-        let resolved = map.resolve_all();
-        if resolved == resolved_last {
-            break;
+    loop {
+        'without_replacement: loop {
+            // println!("Iteration: {i}");
+            let resolved = map.resolve_all();
+            if resolved == resolved_last {
+                break 'without_replacement;
+            }
+            resolved_last = resolved;
+            let mut relations_to_remove = vec![];
+            for (idx, relation) in relations.iter().enumerate() {
+                if matches!(map.push_if_helpful(relation.clone()), Usefulness::FullyUsed) {
+                    relations_to_remove.push(idx);
+                }
+            }
+            for rel_rm in relations_to_remove.into_iter().rev() {
+                relations.remove(rel_rm);
+            }
         }
-        resolved_last = resolved;
-        for relation in &relations {
-            map.push_if_helpful(relation.clone());
+        if relations
+            .iter()
+            .map(|r| map.push_stronger_alternate(r.clone()))
+            .all(|res| !res)
+        {
+            map.find_actual_x();
+            panic!("No stronger alternatives were pushed");
         }
+        // for relation in &relations {
+        //     map.push_stronger_alternate(relation.clone());
+        // }
     }
-    // map.find_x();
-    dbg!("help");
-    1
+    2
 }
 
 pub fn solve(input_file: &str) -> (u64, u64) {
@@ -49,9 +66,9 @@ mod tests {
     use super::*;
 
     const EXAMPLE_PT1: u64 = 1;
-    const EXAMPLE_PT2: u64 = 0;
+    const EXAMPLE_PT2: u64 = 1;
     const ACTUAL_PT1: u64 = 1;
-    const ACTUAL_PT2: u64 = 0;
+    const ACTUAL_PT2: u64 = 1;
 
     // #[test]
     // fn example() {
