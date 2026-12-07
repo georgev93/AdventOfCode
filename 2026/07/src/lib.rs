@@ -1,4 +1,5 @@
 mod coord;
+mod linear;
 mod locations;
 mod map;
 
@@ -23,6 +24,7 @@ pub fn solve_pt2(input_file: &str) -> u64 {
     for relation in &relations {
         map.push(relation.clone());
     }
+    dbg!(map.resolve_and_get_or_rules("FDSR", vec![]));
     let mut resolved_last = 0;
     for _ in 0..10 {
         'without_replacement: loop {
@@ -52,7 +54,7 @@ pub fn solve_pt2(input_file: &str) -> u64 {
             .map(|r| map.push_stronger_alternate(r))
             .all(|res| !res)
         {
-            map.find_actual_x();
+            // map.find_actual_x();
             return 0;
             // panic!("No stronger alternatives were pushed");
         }
@@ -60,6 +62,15 @@ pub fn solve_pt2(input_file: &str) -> u64 {
         //     map.push_stronger_alternate(relation.clone());
         // }
     }
+    let mut rules = map.resolve_and_get_or_rules("FDSR", vec![]).unwrap();
+    rules.sort();
+    rules.dedup();
+    let mut ids = rules.iter().flat_map(|r| r.used_ids()).collect::<Vec<_>>();
+    ids.sort();
+    ids.dedup();
+    dbg!(ids.len());
+    dbg!(rules.len());
+    dbg!(rules);
     2
 }
 

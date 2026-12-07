@@ -5,7 +5,7 @@ use rustc_hash::{FxHashMap, FxHashSet};
 
 use crate::{
     coord::Coord,
-    locations::{Relation, RelationID, RelationType},
+    locations::{Distance, Relation, RelationID, RelationType},
 };
 
 #[derive(Default, Debug)]
@@ -95,6 +95,88 @@ impl Map {
                 let calc_coord = calculate_double(a, b);
                 *current = RelationType::Absolute(calc_coord);
                 Some(calc_coord)
+            }
+        }
+    }
+
+    pub fn resolve_and_get_or_rules(
+        &self,
+        id: impl AsRef<str>,
+        visited: Vec<String>,
+    ) -> Option<Vec<Relation>> {
+        let id = id.as_ref();
+        dbg!(&id);
+        let current = self.get_mut(id)?;
+        if visited.contains(&id.to_owned()) {
+            return Some(vec![]);
+        }
+        let mut visited = visited;
+        visited.push(id.to_owned());
+        match current {
+            RelationType::Absolute(c) => Some(vec![Relation {
+                id: id.to_owned(),
+                rel_type: RelationType::Absolute(c.to_owned()),
+            }]),
+            RelationType::Between(a_id, b_id) => {
+                let a = self.resolve_and_get_or_rules(a_id, visited.clone())?;
+                let b = self.resolve_and_get_or_rules(b_id, visited.clone())?;
+                match (just_value_if_abs(&a), just_value_if_abs(&b)) {
+                    (Some(a_coord), Some(b_coord)) => {
+                        let calc_coord = calculate_between(a_coord, b_coord);
+                        *current = RelationType::Absolute(calc_coord);
+                        Some(vec![Relation {
+                            id: id.to_owned(),
+                            rel_type: RelationType::Absolute(calc_coord),
+                        }])
+                    }
+                    (_, _) => {
+                        let current_relation = Relation {
+                            id: id.to_owned(),
+                            rel_type: current.clone(),
+                        };
+                        Some(a.into_iter().chain(b).chain([current_relation]).collect())
+                    }
+                }
+            }
+            RelationType::DistanceFrom(a, d) => {
+                let a = self.resolve_and_get_or_rules(a, visited)?;
+                if let Some(a_coord) = just_value_if_abs(&a) {
+                    let calc_coord = a_coord + d.to_owned();
+                    *current = RelationType::Absolute(calc_coord);
+                    Some(vec![Relation {
+                        id: id.to_owned(),
+                        rel_type: current.clone(),
+                    }])
+                } else {
+                    let current_relation = Relation {
+                        id: id.to_owned(),
+                        rel_type: current.clone(),
+                    };
+                    Some(a.into_iter().chain([current_relation]).collect())
+                }
+            }
+            RelationType::DoubleDist(a_id, b_id) => {
+                let a = self.resolve_and_get_or_rules(&a_id, visited.clone())?;
+                let b = self.resolve_and_get_or_rules(&b_id, visited.clone())?;
+                match (just_value_if_abs(&a), just_value_if_abs(&b)) {
+                    (Some(a_coord), Some(b_coord)) => {
+                        let calc_coord = calculate_double(a_coord, b_coord);
+                        *current = RelationType::Absolute(calc_coord);
+                        Some(vec![Relation {
+                            id: id.to_owned(),
+                            rel_type: RelationType::Absolute(calc_coord),
+                        }])
+                    }
+                    _ => {
+                        let current_rel_type =
+                            RelationType::Between(a_id.to_owned(), id.to_owned());
+                        let current_relation = Relation {
+                            id: b_id.to_owned(),
+                            rel_type: current_rel_type,
+                        };
+                        Some(a.into_iter().chain(b).chain([current_relation]).collect())
+                    }
+                }
             }
         }
     }
@@ -263,6 +345,16 @@ fn calculate_double(a: Coord, b: Coord) -> Coord {
     Coord {
         x: 2 * b.x - a.x,
         y: 2 * b.y - a.y,
+    }
+}
+
+fn just_value_if_abs(input: &Vec<Relation>) -> Option<Coord> {
+    if input.len() != 1 {
+        return None;
+    }
+    match input[0].rel_type {
+        RelationType::Absolute(c) => Some(c),
+        _ => None,
     }
 }
 

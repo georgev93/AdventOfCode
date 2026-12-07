@@ -1,4 +1,4 @@
-use std::ops::Neg;
+use std::ops::{Add, Mul, Neg};
 
 use crate::{
     coord::Coord,
@@ -17,6 +17,36 @@ impl Neg for Distance {
         Self {
             x_dist: -self.x_dist,
             y_dist: -self.y_dist,
+        }
+    }
+}
+
+impl From<Coord> for Distance {
+    fn from(value: Coord) -> Self {
+        Distance {
+            x_dist: value.x,
+            y_dist: value.y,
+        }
+    }
+}
+
+impl<T: Into<Distance>> Add<T> for Coord {
+    type Output = Coord;
+    fn add(self, rhs: T) -> Self::Output {
+        let dist = rhs.into();
+        Coord {
+            x: self.x + dist.x_dist,
+            y: self.y + dist.y_dist,
+        }
+    }
+}
+
+impl Mul<i64> for Distance {
+    type Output = Distance;
+    fn mul(self, rhs: i64) -> Self::Output {
+        Distance {
+            x_dist: self.x_dist * rhs,
+            y_dist: self.y_dist * rhs,
         }
     }
 }
