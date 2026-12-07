@@ -17,43 +17,140 @@ impl Map {
             .insert(relation.id, Box::new(UnsafeCell::new(relation.rel_type)));
     }
 
-    pub fn resolve_and_get(&self, id: &str) -> Coord {
-        dbg!("Resolve and get");
-        dbg!(id);
-        let current = self.get(id);
+    pub fn resolve_and_get(&self, id: &str) -> Option<Coord> {
+        let current = self.get_mut(id)?;
         match current {
-            RelationType::Absolute(c) => c.to_owned(),
+            RelationType::Absolute(c) => Some(c.to_owned()),
             RelationType::Between(a, b) => {
-                let a = self.resolve_and_get(a);
-                let b = self.resolve_and_get(b);
+                let a = self.resolve_and_get(a).unwrap();
+                let b = self.resolve_and_get(b).unwrap();
                 let calc_coord = calculate_between(a, b);
                 *current = RelationType::Absolute(calc_coord);
-                calc_coord
+                Some(calc_coord)
             }
             RelationType::DistanceFrom(a, d) => {
-                let a = self.resolve_and_get(a);
+                let a = self.resolve_and_get(a).unwrap();
                 let calc_coord = Coord {
                     x: a.x + d.x_dist,
                     y: a.y + d.y_dist,
                 };
                 *current = RelationType::Absolute(calc_coord);
-                calc_coord
+                Some(calc_coord)
             }
-            RelationType::DoubleDist(_, _) => panic!("TODO"),
+            RelationType::DoubleDist(a, b) => {
+                let a = self.resolve_and_get(a).unwrap();
+                let b = self.resolve_and_get(b).unwrap();
+                let calc_coord = calculate_double(a, b);
+                *current = RelationType::Absolute(calc_coord);
+                Some(calc_coord)
+            }
         }
     }
 
     #[allow(clippy::mut_from_ref)]
-    fn get(&self, id: &str) -> &mut RelationType {
-        dbg!(id);
-        let element = self.0.get(id).unwrap();
-        unsafe { &mut *element.get() }
+    fn get_mut(&self, id: &str) -> Option<&mut RelationType> {
+        self.0.get(id).map(|e| unsafe { &mut *e.get() })
     }
 
-    pub fn find_x(&self) {
+    fn get(&self, id: &str) -> Option<&RelationType> {
+        self.0
+            .get(id)
+            .map(|id| unsafe { id.get().as_ref().unwrap() })
+    }
+
+    pub fn remove_junk(&mut self) {
+        let key_list: Vec<String> = self.0.keys().cloned().collect();
+        // let mut referenced_ids = self
+        //     .0
+        //     .values()
+        //     .flat_map(|r| unsafe { r.get().as_ref() }.unwrap().needed_ids())
+        //     .collect::<Vec<String>>();
+        let mut safe_hashmap = FxHashMap::default();
+        for thing in &self.0 {
+            safe_hashmap.insert(
+                thing.0.clone(),
+                (unsafe { thing.1.get().as_ref() }).unwrap().clone(),
+            );
+        }
+        for key in &key_list {
+            if matches!(self.get(key).unwrap(), RelationType::Absolute(_)) {
+                continue;
+            }
+            let mut hashmap_clone = safe_hashmap.clone();
+            let current_rel_type = hashmap_clone.remove(key).unwrap();
+            let involved_ids_in_hashmap: Vec<String> = hashmap_clone
+                .into_iter()
+                .flat_map(|(id, rel_type)| {
+                    let mut ret_val = vec![id];
+                    ret_val.extend(rel_type.needed_ids());
+                    ret_val
+                })
+                .collect::<Vec<String>>();
+            let mut involved_id_hashset = FxHashSet::default();
+            for invovled_id in involved_ids_in_hashmap {
+                involved_id_hashset.insert(invovled_id);
+            }
+            let mut curr_involved_ids: Vec<String> = vec![key.clone()];
+            curr_involved_ids.extend(current_rel_type.needed_ids());
+            if curr_involved_ids
+                .iter()
+                .all(|id| !involved_id_hashset.contains(id))
+            {
+                dbg!(curr_involved_ids);
+                dbg!("REMOVING");
+                dbg!(&key);
+                self.0.remove(key);
+            }
+        }
+    }
+
+    pub fn invert_bad_relations(&mut self) -> bool {
+        let mut hashset = FxHashSet::<String>::default();
+        for relation_id in self.0.keys() {
+            let relation = self.get(relation_id).unwrap();
+            let referenced_ids = relation.needed_ids();
+            if !referenced_ids
+                .into_iter()
+                .all(|id| self.0.contains_key(&id))
+            {
+                dbg!(relation_id);
+                hashset.insert(relation_id.clone());
+            }
+        }
+
+        if hashset.is_empty() {
+            return false;
+        }
+
+        let mut new_relations = Vec::new();
+        for bad_id in hashset.iter() {
+            let bad_relation_type = self.get(bad_id).unwrap().clone();
+            self.0.remove(bad_id);
+            let reconstructed_relation = Relation {
+                id: bad_id.clone(),
+                rel_type: bad_relation_type,
+            };
+            new_relations.extend(reconstructed_relation.get_alternates());
+        }
+        new_relations.sort();
+        new_relations.dedup();
+        for new_relation in new_relations {
+            self.push(new_relation);
+        }
+
+        true
+    }
+
+    pub fn find_x(&mut self) {
+        self.remove_junk();
+        // for _ in 0..10 {
+        //     if !self.invert_bad_relations() {
+        //         dbg!(" YOU DID IT!!!");
+        //     }
+        // }
         let mut hashset = FxHashSet::<Coord>::default();
         for id in self.0.keys() {
-            hashset.insert(self.resolve_and_get(id));
+            hashset.insert(self.resolve_and_get(id).unwrap());
         }
         // for value in self.0.values() {
         //     let value = unsafe { (*value.get()).clone() };
@@ -90,6 +187,13 @@ fn calculate_between(a: Coord, b: Coord) -> Coord {
     }
 }
 
+fn calculate_double(a: Coord, b: Coord) -> Coord {
+    Coord {
+        x: 2 * b.x - a.x,
+        y: 2 * b.y - a.y,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -101,7 +205,7 @@ mod tests {
             id: "A".to_owned(),
             rel_type: RelationType::Absolute(Coord { x: 123, y: 456 }),
         });
-        let coord = map.resolve_and_get("A");
+        let coord = map.resolve_and_get("A").unwrap();
         assert_eq!(coord.x, 123);
         assert_eq!(coord.y, 456);
     }
@@ -121,7 +225,7 @@ mod tests {
             id: "C".to_owned(),
             rel_type: RelationType::Between("A".to_owned(), "B".to_owned()),
         });
-        let coord = map.resolve_and_get("C");
+        let coord = map.resolve_and_get("C").unwrap();
         assert_eq!(coord.x, 50);
         assert_eq!(coord.y, 100);
     }
@@ -143,8 +247,28 @@ mod tests {
                 },
             ),
         });
-        let coord = map.resolve_and_get("B");
+        let coord = map.resolve_and_get("B").unwrap();
         assert_eq!(coord.x, -30);
         assert_eq!(coord.y, 103);
+    }
+
+    #[test]
+    fn get_double() {
+        let mut map = Map::default();
+        map.push(Relation {
+            id: "A".to_owned(),
+            rel_type: RelationType::Absolute(Coord { x: 0, y: 100 }),
+        });
+        map.push(Relation {
+            id: "B".to_owned(),
+            rel_type: RelationType::Absolute(Coord { x: 100, y: 100 }),
+        });
+        map.push(Relation {
+            id: "C".to_owned(),
+            rel_type: RelationType::DoubleDist("A".to_owned(), "B".to_owned()),
+        });
+        let coord = map.resolve_and_get("C").unwrap();
+        assert_eq!(coord.x, 200);
+        assert_eq!(coord.y, 100);
     }
 }

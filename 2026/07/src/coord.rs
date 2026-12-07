@@ -1,6 +1,6 @@
 use std::fmt::{Debug, Display};
 
-#[derive(Default, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Default, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct Coord {
     pub x: i64,
     pub y: i64,

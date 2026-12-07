@@ -5,7 +5,7 @@ use crate::{
     locations::RelationType::{Absolute, DistanceFrom},
 };
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Distance {
     pub x_dist: i64,
     pub y_dist: i64,
@@ -23,7 +23,7 @@ impl Neg for Distance {
 
 pub type RelationID = String;
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub enum RelationType {
     Absolute(Coord),
     DistanceFrom(RelationID, Distance),
@@ -31,7 +31,7 @@ pub enum RelationType {
     DoubleDist(RelationID, RelationID),
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Relation {
     pub id: RelationID,
     pub rel_type: RelationType,
@@ -68,15 +68,37 @@ impl<T: AsRef<str>> From<T> for Relation {
     }
 }
 
+impl RelationType {
+    pub fn needed_ids(&self) -> Vec<String> {
+        match &self {
+            RelationType::Between(a, b) => vec![a.clone(), b.clone()],
+            RelationType::DoubleDist(a, b) => vec![a.clone(), b.clone()],
+            RelationType::Absolute(_) => vec![],
+            RelationType::DistanceFrom(a, _) => vec![a.clone()],
+        }
+    }
+}
+
 impl Relation {
-    fn get_alternates(self) -> Vec<Self> {
+    pub fn get_alternates(self) -> Vec<Self> {
         match self.rel_type {
             RelationType::Absolute(_) => vec![],
             RelationType::DistanceFrom(other, dist) => vec![Self {
                 id: other,
                 rel_type: DistanceFrom(self.id, -dist),
             }],
-            RelationType::DoubleDist(_, _) => panic!("Should not be needed"),
+            RelationType::DoubleDist(a, b) => {
+                vec![
+                    Self {
+                        id: b.clone(),
+                        rel_type: RelationType::Between(a.clone(), self.id.clone()),
+                    },
+                    Self {
+                        id: a,
+                        rel_type: RelationType::DoubleDist(self.id, b),
+                    },
+                ]
+            }
             RelationType::Between(a, b) => vec![
                 Self {
                     id: a.clone(),
@@ -88,6 +110,10 @@ impl Relation {
                 },
             ],
         }
+    }
+
+    fn needed_ids(&self) -> Vec<String> {
+        self.rel_type.needed_ids()
     }
 }
 
