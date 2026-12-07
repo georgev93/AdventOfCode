@@ -14,6 +14,7 @@ pub fn solve_pt1(input_file: &str) -> u64 {
     }
     let output = map.resolve_and_get("SHOVEL");
     dbg!(output);
+    map.find_x();
     1
 }
 

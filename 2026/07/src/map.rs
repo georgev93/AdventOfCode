@@ -1,7 +1,7 @@
 use std::cell::UnsafeCell;
 use std::rc::Rc;
 
-use rustc_hash::FxHashMap;
+use rustc_hash::{FxHashMap, FxHashSet};
 
 use crate::{
     coord::Coord,
@@ -42,8 +42,41 @@ impl Map {
 
     #[allow(clippy::mut_from_ref)]
     fn get(&self, id: &str) -> &mut RelationType {
+        dbg!(id);
         let element = self.0.get(id).unwrap();
         unsafe { &mut *element.get() }
+    }
+
+    pub fn find_x(&self) {
+        let mut hashset = FxHashSet::<Coord>::default();
+        for id in self.0.keys() {
+            hashset.insert(self.resolve_and_get(id));
+        }
+        // for value in self.0.values() {
+        //     let value = unsafe { (*value.get()).clone() };
+        //     if let RelationType::Absolute(value) = value {
+        //         hashset.insert(value);
+        //         // dbg!(value);
+        //         // panic!("Ahh");
+        //     };
+        // }
+        for coord in &hashset {
+            if hashset.contains(&Coord {
+                x: coord.x + 1,
+                y: coord.y - 1,
+            }) && hashset.contains(&Coord {
+                x: coord.x + 1,
+                y: coord.y + 1,
+            }) && hashset.contains(&Coord {
+                x: coord.x - 1,
+                y: coord.y - 1,
+            }) && hashset.contains(&Coord {
+                x: coord.x - 1,
+                y: coord.y + 1,
+            }) {
+                panic!("DONE");
+            }
+        }
     }
 }
 
