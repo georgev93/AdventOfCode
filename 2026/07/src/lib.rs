@@ -5,6 +5,7 @@ mod map;
 pub mod file_parser;
 
 use crate::file_parser::FileParser;
+use crate::locations::Relation;
 use crate::map::Map;
 
 pub fn solve_pt1(input_file: &str) -> u64 {
@@ -13,13 +14,30 @@ pub fn solve_pt1(input_file: &str) -> u64 {
         map.push(line.into());
     }
     let output = map.resolve_and_get("SHOVEL");
-    dbg!(output);
-    map.find_x();
     1
 }
 
 pub fn solve_pt2(input_file: &str) -> u64 {
-    0
+    let mut map = Map::default();
+    let relations: Vec<Relation> = input_file.lines().map(|l| l.into()).collect::<Vec<_>>();
+    for relation in &relations {
+        map.push(relation.clone());
+    }
+    let mut resolved_last = 0;
+    for i in 0..2 {
+        println!("Iteration: {i}");
+        let resolved = map.resolve_all();
+        if resolved == resolved_last {
+            break;
+        }
+        resolved_last = resolved;
+        for relation in &relations {
+            map.push_if_helpful(relation.clone());
+        }
+    }
+    // map.find_x();
+    dbg!("help");
+    1
 }
 
 pub fn solve(input_file: &str) -> (u64, u64) {
@@ -62,6 +80,6 @@ mod tests {
     fn actual_pts() {
         let my_file = FileParser::new("data/input.txt");
         assert_eq!(solve_pt1(my_file.get_str()), ACTUAL_PT1);
-        // assert_eq!(solve_pt2(my_file.get_str()), ACTUAL_PT2);
+        assert_eq!(solve_pt2(my_file.get_str()), ACTUAL_PT2);
     }
 }

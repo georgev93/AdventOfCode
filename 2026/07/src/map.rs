@@ -11,10 +11,41 @@ use crate::{
 #[derive(Default, Debug)]
 pub struct Map(FxHashMap<RelationID, Box<UnsafeCell<RelationType>>>);
 
+pub enum Usefulness {
+    NotUsefulYet,
+    Useful,
+    FullyUsed,
+}
+
 impl Map {
     pub fn push(&mut self, relation: Relation) {
         self.0
             .insert(relation.id, Box::new(UnsafeCell::new(relation.rel_type)));
+    }
+
+    pub fn push_if_helpful(&mut self, relation: Relation) -> Usefulness {
+        if !self.0.contains_key(&relation.id) {
+            if relation
+                .used_ids()
+                .iter()
+                .skip(1)
+                .all(|id| !self.0.contains_key(id))
+            {
+                return Usefulness::NotUsefulYet;
+            }
+            self.push(relation);
+            return Usefulness::Useful;
+        }
+        if relation.used_ids().iter().all(|id| self.0.contains_key(id)) {
+            return Usefulness::FullyUsed;
+        }
+        let alternatives = relation.get_alternates();
+        for alt_relation in alternatives.into_iter() {
+            if !self.0.contains_key(&alt_relation.id) {
+                self.push(alt_relation);
+            }
+        }
+        Usefulness::Useful
     }
 
     pub fn resolve_and_get(&self, id: &str) -> Option<Coord> {
@@ -22,14 +53,14 @@ impl Map {
         match current {
             RelationType::Absolute(c) => Some(c.to_owned()),
             RelationType::Between(a, b) => {
-                let a = self.resolve_and_get(a).unwrap();
-                let b = self.resolve_and_get(b).unwrap();
+                let a = self.resolve_and_get(a)?;
+                let b = self.resolve_and_get(b)?;
                 let calc_coord = calculate_between(a, b);
                 *current = RelationType::Absolute(calc_coord);
                 Some(calc_coord)
             }
             RelationType::DistanceFrom(a, d) => {
-                let a = self.resolve_and_get(a).unwrap();
+                let a = self.resolve_and_get(a)?;
                 let calc_coord = Coord {
                     x: a.x + d.x_dist,
                     y: a.y + d.y_dist,
@@ -38,8 +69,8 @@ impl Map {
                 Some(calc_coord)
             }
             RelationType::DoubleDist(a, b) => {
-                let a = self.resolve_and_get(a).unwrap();
-                let b = self.resolve_and_get(b).unwrap();
+                let a = self.resolve_and_get(a)?;
+                let b = self.resolve_and_get(b)?;
                 let calc_coord = calculate_double(a, b);
                 *current = RelationType::Absolute(calc_coord);
                 Some(calc_coord)
@@ -56,6 +87,16 @@ impl Map {
         self.0
             .get(id)
             .map(|id| unsafe { id.get().as_ref().unwrap() })
+    }
+
+    pub fn resolve_all(&mut self) -> u64 {
+        let mut hashset = FxHashSet::<Coord>::default();
+        for id in self.0.keys() {
+            if let Some(id) = self.resolve_and_get(id) {
+                hashset.insert(id);
+            }
+        }
+        hashset.len() as u64
     }
 
     pub fn remove_junk(&mut self) {
@@ -142,7 +183,7 @@ impl Map {
     }
 
     pub fn find_x(&mut self) {
-        self.remove_junk();
+        // self.remove_junk();
         // for _ in 0..10 {
         //     if !self.invert_bad_relations() {
         //         dbg!(" YOU DID IT!!!");
@@ -150,7 +191,9 @@ impl Map {
         // }
         let mut hashset = FxHashSet::<Coord>::default();
         for id in self.0.keys() {
-            hashset.insert(self.resolve_and_get(id).unwrap());
+            if let Some(id) = self.resolve_and_get(id) {
+                hashset.insert(id);
+            }
         }
         // for value in self.0.values() {
         //     let value = unsafe { (*value.get()).clone() };

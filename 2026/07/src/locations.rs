@@ -112,8 +112,10 @@ impl Relation {
         }
     }
 
-    fn needed_ids(&self) -> Vec<String> {
-        self.rel_type.needed_ids()
+    pub fn used_ids(&self) -> Vec<String> {
+        let mut ret_val = vec![self.id.clone()];
+        ret_val.extend(self.rel_type.needed_ids());
+        ret_val
     }
 }
 
