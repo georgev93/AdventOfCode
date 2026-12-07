@@ -24,7 +24,7 @@ pub fn solve_pt2(input_file: &str) -> u64 {
         map.push(relation.clone());
     }
     let mut resolved_last = 0;
-    loop {
+    for _ in 0..10 {
         'without_replacement: loop {
             // println!("Iteration: {i}");
             let resolved = map.resolve_all();
@@ -44,11 +44,17 @@ pub fn solve_pt2(input_file: &str) -> u64 {
         }
         if relations
             .iter()
-            .map(|r| map.push_stronger_alternate(r.clone()))
+            .flat_map(|r| {
+                let mut possibilities = vec![r.clone()];
+                possibilities.extend(r.get_alternates());
+                possibilities
+            })
+            .map(|r| map.push_stronger_alternate(r))
             .all(|res| !res)
         {
             map.find_actual_x();
-            panic!("No stronger alternatives were pushed");
+            return 0;
+            // panic!("No stronger alternatives were pushed");
         }
         // for relation in &relations {
         //     map.push_stronger_alternate(relation.clone());

@@ -80,12 +80,12 @@ impl RelationType {
 }
 
 impl Relation {
-    pub fn get_alternates(self) -> Vec<Self> {
-        match self.rel_type {
+    pub fn get_alternates(&self) -> Vec<Self> {
+        match &self.rel_type {
             RelationType::Absolute(_) => vec![],
             RelationType::DistanceFrom(other, dist) => vec![Self {
-                id: other,
-                rel_type: DistanceFrom(self.id, -dist),
+                id: other.clone(),
+                rel_type: DistanceFrom(self.id.clone(), -dist.to_owned()),
             }],
             RelationType::DoubleDist(a, b) => {
                 vec![
@@ -94,8 +94,8 @@ impl Relation {
                         rel_type: RelationType::Between(a.clone(), self.id.clone()),
                     },
                     Self {
-                        id: a,
-                        rel_type: RelationType::DoubleDist(self.id, b),
+                        id: a.clone(),
+                        rel_type: RelationType::DoubleDist(self.id.clone(), b.clone()),
                     },
                 ]
             }
@@ -105,8 +105,8 @@ impl Relation {
                     rel_type: RelationType::DoubleDist(b.clone(), self.id.clone()),
                 },
                 Self {
-                    id: b,
-                    rel_type: RelationType::DoubleDist(a, self.id),
+                    id: b.clone(),
+                    rel_type: RelationType::DoubleDist(a.clone(), self.id.clone()),
                 },
             ],
         }

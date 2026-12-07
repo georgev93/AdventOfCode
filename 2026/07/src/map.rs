@@ -36,7 +36,11 @@ impl Map {
             self.push(relation);
             return Usefulness::Useful;
         }
-        if relation.used_ids().iter().all(|id| self.0.contains_key(id)) {
+        if relation
+            .used_ids()
+            .iter()
+            .all(|id| matches!(self.get(id), Some(RelationType::Absolute(_))))
+        {
             return Usefulness::FullyUsed;
         }
         let alternatives = relation.get_alternates();
@@ -49,22 +53,10 @@ impl Map {
     }
 
     pub fn push_stronger_alternate(&mut self, relation: Relation) -> bool {
-        dbg!("Attempting");
-        dbg!(&relation);
         let Some(existing_rel_type) = self.get(&relation.id) else {
             panic!("how are we here");
         };
         if matches!(existing_rel_type, RelationType::Absolute(_)) {
-            let alternates = relation.get_alternates();
-            for alternate in alternates {
-                if let Some(existing_rel_type) = self.get(&alternate.id) {
-                    if matches!(existing_rel_type, RelationType::Absolute(_)) {
-                        continue;
-                    }
-                    self.push(alternate);
-                    return true;
-                }
-            }
             return false;
         }
         self.push(relation);
