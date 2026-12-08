@@ -53,8 +53,13 @@ impl PasswordGen {
         let start = (self.start as usize) + PT2_ADD - 1;
         let end = start + self.length as usize;
         let indicies: Vec<usize> = (start..end).collect();
+        // let chars: Vec<char> = indicies
+        //     .into_par_iter()
+        //     .map(|i| self.get_password_char(i))
+        //     .collect();
+
         let chars: Vec<char> = indicies
-            .into_par_iter()
+            .into_iter()
             .map(|i| self.get_password_char(i))
             .collect();
         for c in chars {

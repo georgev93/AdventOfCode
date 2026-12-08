@@ -13,3 +13,8 @@ With Rayon
   - Combined: 20.371ms
   - Part 1: 623.52ns
   - Part 2: 20.054ms
+
+Without Rayon but with quadratic equation
+  - Combined: 2.4638us
+  - Part 1: 548.32ns
+  - Part 2: 1.9546us
