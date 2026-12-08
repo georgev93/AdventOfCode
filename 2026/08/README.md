@@ -1,10 +1,10 @@
 - Time to complete:
-  - Part 1: 
-  - Part 2: +
+  - Part 1: 0:35
+  - Part 2: +1:15
 - Speed-optimized runtime: (criterion benchmark)
-  - Combined: 
-  - Part 1: 
-  - Part 2: 
-- Speed-optimized max heap: kB (`valgrind --trace-children=yes --tool=massif [PROG] && ms_print massif.out.* | head -40`)
-- Size-optimized executable size: kB
+  - Combined: 105.93ms
+  - Part 1: 597.89ns
+  - Part 2: 106.56ms
+- Speed-optimized max heap: 1.742kB (`valgrind --trace-children=yes --tool=massif [PROG] && ms_print massif.out.* | head -40`)
+- Size-optimized executable size: 290kB
 
