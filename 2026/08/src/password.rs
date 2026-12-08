@@ -54,11 +54,30 @@ impl PasswordGen {
         password
     }
 
-    pub fn get_password_char(&mut self, idx: usize) -> char {
-        while self.password_space.len() < idx + 1 {
-            self.grow_password_space();
+    pub fn get_index_from_index(&self, index: usize) -> usize {
+        if index < self.seed.len() {
+            return index;
         }
-        self.password_space.chars().nth(idx).unwrap()
+
+        let mut current_sub_num = 1; // and length of this sub
+        let mut pos_at_current_sub = self.seed.len();
+        while pos_at_current_sub < index {
+            current_sub_num += 1;
+            pos_at_current_sub += current_sub_num;
+        }
+        // (pos_at_current_sub - index) + sum_of_series(current_sub_num - 1)
+        (pos_at_current_sub - index) + (current_sub_num - 1)
+    }
+
+    // 9 - 1
+    // 10 - 3
+    // 11
+
+    pub fn get_password_char(&mut self, mut idx: usize) -> char {
+        while idx >= self.seed.len() {
+            idx = self.get_index_from_index(idx)
+        }
+        self.seed.chars().nth(idx).unwrap()
     }
 
     // pub fn get_password_pt2(&mut self) -> String {
@@ -72,6 +91,10 @@ impl PasswordGen {
     //         .unwrap()
     //         .to_owned()
     // }
+}
+
+fn sum_of_series(series_len: usize) -> usize {
+    (series_len * series_len + series_len) / 2
 }
 
 #[cfg(test)]
@@ -88,8 +111,39 @@ mod tests {
     fn example_pt2() {
         let mut generator = PasswordGen::new("abcde", 60, 8);
         let pt2 = generator.get_password_pt2();
-        dbg!(&generator);
         assert_eq!(generator.get_password_pt2(), "edebcaac");
+    }
+
+    #[test]
+    fn get_idx() {
+        let generator = PasswordGen::new("abcde", 60, 8);
+        let in_out = [
+            (0, 0),
+            (1, 1),
+            (2, 2),
+            (3, 3),
+            (4, 4),
+            (5, 0),
+            (6, 2),
+            (7, 1),
+            (8, 4),
+            (9, 3),
+            (10, 2),
+            (11, 6),
+        ];
+        for (input, output) in in_out {
+            assert_eq!(output, generator.get_index_from_index(input));
+        }
+    }
+
+    #[test]
+    fn sum_of_series_tests() {
+        assert_eq!(1, sum_of_series(1));
+        assert_eq!(3, sum_of_series(2));
+        assert_eq!(6, sum_of_series(3));
+        assert_eq!(10, sum_of_series(4));
+        assert_eq!(15, sum_of_series(5));
+        assert_eq!(55, sum_of_series(10));
     }
 }
 
@@ -99,9 +153,21 @@ mod tests {
 // 3
 // 4
 // 5
+// 0
+// 2
+// 1
+// 5
+// 4
+// 3
+
+// 0
+// 1
+// 2
+// 3
+// 4
+// 5
 // 6
 // 7
-//
 // 0 - 8
 // 2 - 8
 // 1 - 8
