@@ -1,5 +1,7 @@
 use std::range::Range;
 
+pub const PT2_ADD: usize = 100_000_000_000_000;
+
 #[derive(Debug)]
 pub struct PasswordGen {
     seed: String,
@@ -12,7 +14,7 @@ pub struct PasswordGen {
 impl PasswordGen {
     pub fn new(seed: impl Into<String>, start: u64, length: u64) -> Self {
         let seed = seed.into();
-        let mut password_space = String::with_capacity((start + length + 1) as usize);
+        let mut password_space = String::new();
         password_space += &seed;
         Self {
             seed,
@@ -37,32 +39,39 @@ impl PasswordGen {
     }
 
     pub fn get_password(&mut self) -> String {
-        while self.password_space.len() < (self.start + self.length + 1) as usize {
+        let mut password = String::with_capacity(self.length as usize);
+        for i in 0..(self.length as usize) {
+            password.push(self.get_password_char(self.start as usize + i - 1));
+        }
+        password
+    }
+
+    pub fn get_password_pt2(&mut self) -> String {
+        let mut password = String::with_capacity(self.length as usize);
+        for i in 0..(self.length as usize) {
+            password.push(self.get_password_char(self.start as usize + PT2_ADD + i - 1));
+        }
+        password
+    }
+
+    pub fn get_password_char(&mut self, idx: usize) -> char {
+        while self.password_space.len() < idx + 1 {
             self.grow_password_space();
         }
-        // for _ in 0..5 {
-        //     self.grow_password_space();
-        // }
-        // self.grow_password_space();
-        // self.grow_password_space();
-        // self.grow_password_space();
-        // self.grow_password_space();
-        // self.grow_password_space();
-        // self.grow_password_space();
-        // self.grow_password_space();
-        // self.grow_password_space();
-        // self.grow_password_space();
-        // self.grow_password_space();
-        // self.grow_password_space();
-        // self.grow_password_space();
-        dbg!(&self);
-        let sub_start = (self.start - 1) as usize;
-        let sub_stop = (self.start + self.length - 1) as usize;
-        self.password_space
-            .get(sub_start..sub_stop)
-            .unwrap()
-            .to_owned()
+        self.password_space.chars().nth(idx).unwrap()
     }
+
+    // pub fn get_password_pt2(&mut self) -> String {
+    //     while self.password_space.len() < (self.start + self.length + 1) as usize {
+    //         self.grow_password_space();
+    //     }
+    //     let sub_start = (self.start - 1) as usize;
+    //     let sub_stop = (self.start + self.length - 1) as usize;
+    //     self.password_space
+    //         .get(sub_start..sub_stop)
+    //         .unwrap()
+    //         .to_owned()
+    // }
 }
 
 #[cfg(test)]
@@ -75,12 +84,35 @@ mod tests {
         assert_eq!(generator.get_password(), "dceacbed");
     }
 
-    // #[test]
-    // fn example_pt2() {
-    //     let mut generator = PasswordGen::new("abcde", 60, 8);
-    //     assert_eq!(generator.get_pt2_password(), "edebcaac");
-    // }
+    #[test]
+    fn example_pt2() {
+        let mut generator = PasswordGen::new("abcde", 60, 8);
+        let pt2 = generator.get_password_pt2();
+        dbg!(&generator);
+        assert_eq!(generator.get_password_pt2(), "edebcaac");
+    }
 }
 
-// 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23
-// 0 1 2 3 4 5 6 7 8 0  1  0  2  1  0  3  2  1  0  4  3  2  1  0
+// 0
+// 1
+// 2
+// 3
+// 4
+// 5
+// 6
+// 7
+//
+// 0 - 8
+// 2 - 8
+// 1 - 8
+// 4 - 8
+// 3
+// 2
+// 6
+// 5
+// 4
+// 3
+//
+//
+// Needed Lengths
+// 8 +
