@@ -8,3 +8,8 @@
 - Speed-optimized max heap: 1.742kB (`valgrind --trace-children=yes --tool=massif [PROG] && ms_print massif.out.* | head -40`)
 - Size-optimized executable size: 290kB
 
+
+With Rayon
+  - Combined: 20.371ms
+  - Part 1: 623.52ns
+  - Part 2: 20.054ms

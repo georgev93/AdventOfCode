@@ -30,3 +30,6 @@ inherits = "release"
 opt-level = "z"
 lto = true
 
+[dependencies]
+rayon = "1.12.0"
+

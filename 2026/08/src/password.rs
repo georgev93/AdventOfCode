@@ -1,5 +1,7 @@
 use std::range::Range;
 
+use rayon::prelude::*;
+
 pub const PT2_ADD: usize = 100_000_000_000_000;
 
 #[derive(Debug)]
@@ -48,8 +50,15 @@ impl PasswordGen {
 
     pub fn get_password_pt2(&mut self) -> String {
         let mut password = String::with_capacity(self.length as usize);
-        for i in 0..(self.length as usize) {
-            password.push(self.get_password_char(self.start as usize + PT2_ADD + i - 1));
+        let start = (self.start as usize) + PT2_ADD - 1;
+        let end = start + self.length as usize;
+        let indicies: Vec<usize> = (start..end).collect();
+        let chars: Vec<char> = indicies
+            .into_par_iter()
+            .map(|i| self.get_password_char(i))
+            .collect();
+        for c in chars {
+            password.push(c);
         }
         password
     }
@@ -73,7 +82,7 @@ impl PasswordGen {
     // 10 - 3
     // 11
 
-    pub fn get_password_char(&mut self, mut idx: usize) -> char {
+    pub fn get_password_char(&self, mut idx: usize) -> char {
         while idx >= self.seed.len() {
             idx = self.get_index_from_index(idx)
         }
