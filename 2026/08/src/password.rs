@@ -68,18 +68,21 @@ impl PasswordGen {
             return index;
         }
 
-        let mut current_sub_num = 1; // and length of this sub
-        let mut pos_at_current_sub = self.seed.len();
-        while pos_at_current_sub < index {
-            current_sub_num += 1;
-            pos_at_current_sub += current_sub_num;
-        }
-        (pos_at_current_sub - index) + (current_sub_num - 1)
+        // let mut current_sub_num = 1; // and length of this sub
+        // let mut pos_at_current_sub = self.seed.len();
+        // while pos_at_current_sub < index {
+        //     current_sub_num += 1;
+        //     pos_at_current_sub += current_sub_num;
+        // }
+        // (pos_at_current_sub - index) + (current_sub_num - 1)
 
-        // let curr_series = inverse_triangle(index - 3) + 1;
-        // let current_sub_pos = 3 + sum_of_series(curr_series) - 1;
-        // let pos_at_current_sub = current_sub_pos - index;
-        // pos_at_current_sub + curr_series - 1
+        let curr_series = inverse_triangle(index - self.seed.len()) + 1;
+        let current_sub_pos = self.seed.len() + sum_of_series(curr_series) - 1;
+        let pos_at_current_sub = current_sub_pos - index;
+        pos_at_current_sub + curr_series - 1
+
+        // let root = inverse_triangle(index );
+        // 2 * root - (index - sum_of_series(root))
     }
 
     pub fn get_password_char(&self, mut idx: usize) -> char {
@@ -99,16 +102,17 @@ fn sum_of_series(series_len: usize) -> usize {
 }
 
 fn inverse_triangle(input: usize) -> usize {
-    let c = -(input as f64);
-    let a: f64 = 0.5;
-    let b: f64 = 0.5;
-
-    // dbg!(((b * b - 4.0 * a * c).sqrt() - b) / (2.0 * a));
-    // dbg!(((b * b - 4.0 * a * c).sqrt() + b) / (2.0 * a));
-    let output1 = ((b * b - 4.0 * a * c).sqrt() - b) / (2.0 * a);
-    let output2 = ((b * b - 4.0 * a * c).sqrt() + b) / (2.0 * a);
-    let output = (output1 + output2) / 2.0;
-    output1.floor() as usize
+    // let c = -(input as f64);
+    // let a: f64 = 0.5;
+    // let b: f64 = 0.5;
+    //
+    // // dbg!(((b * b - 4.0 * a * c).sqrt() - b) / (2.0 * a));
+    // // dbg!(((b * b - 4.0 * a * c).sqrt() + b) / (2.0 * a));
+    // let output1 = ((b * b - 4.0 * a * c).sqrt() - b) / (2.0 * a);
+    // let output2 = ((b * b - 4.0 * a * c).sqrt() + b) / (2.0 * a);
+    // let output = (output1 + output2) / 2.0;
+    // output1.floor() as usize
+    ((1 + 8 * input).isqrt() - 1) / 2
 }
 
 #[cfg(test)]
@@ -188,7 +192,7 @@ mod tests {
             (7, 3, 8, 1, 3),
             (8, 3, 8, 0, 2),
             (9, 4, 12, 3, 6),
-            (10, 4, 12, 3, 6),
+            (10, 4, 12, 2, 5),
         ];
         for (input, curr_series, current_sub_pos, pos_at_current_sub, idx) in tests {
             assert_eq!(curr_series, inverse_triangle(input - 3) + 1);
