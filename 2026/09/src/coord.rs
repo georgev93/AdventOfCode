@@ -1,6 +1,8 @@
-use std::collections::HashMap;
+use std::default;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+use rustc_hash::FxHashSet;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct Coord {
     pub x: usize,
     pub y: usize,
@@ -13,11 +15,20 @@ pub enum Possibility {
     No,
 }
 
-#[derive(Clone, PartialEq, Eq)]
+#[derive(Clone)]
 pub struct Grid {
     map: Vec<Vec<char>>,
     size: usize,
+    burnt: FxHashSet<Coord>,
 }
+
+impl PartialEq for Grid {
+    fn eq(&self, other: &Self) -> bool {
+        self.map == other.map
+    }
+}
+
+impl Eq for Grid {}
 
 impl std::fmt::Debug for Grid {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -32,6 +43,7 @@ impl std::fmt::Debug for Grid {
 
 impl<T: AsRef<str>> From<T> for Grid {
     fn from(value: T) -> Self {
+        let mut burnt = FxHashSet::<Coord>::default();
         let value_lines = value
             .as_ref()
             .trim_ascii_end()
@@ -39,10 +51,18 @@ impl<T: AsRef<str>> From<T> for Grid {
             .map(|l| l.chars().collect::<Vec<char>>())
             .collect::<Vec<_>>();
         let size = value_lines.len();
+        for (y, row) in value_lines.iter().enumerate() {
+            for (x, c) in row.iter().enumerate() {
+                if c == &'.' {
+                    burnt.insert(Coord { x, y });
+                }
+            }
+        }
 
         Self {
             map: value_lines,
             size,
+            burnt,
         }
     }
 }
@@ -133,14 +153,9 @@ impl Grid {
             (_, _, Must, Must) | (No, No, _, _) => Some('7'),
             (_, _, _, _) => None,
         };
-        dbg!((x, y));
-        dbg!(north_possibility);
-        dbg!(east_possibility);
-        dbg!(south_possibility);
-        dbg!(west_possibility);
-        dbg!(new_char);
         if let Some(new_char) = new_char {
             self.map[y][x] = new_char;
+            self.burnt.remove(&Coord { x, y });
             true
         } else {
             false
@@ -149,10 +164,9 @@ impl Grid {
 
     pub fn deduce(&mut self) -> bool {
         let mut ret_val = false;
-        for y in 0..self.size {
-            for x in 0..self.size {
-                ret_val |= self.evaluate_tile(x, y);
-            }
+        let burnt_traces_clone = self.burnt.clone();
+        for coord in burnt_traces_clone {
+            ret_val |= self.evaluate_tile(coord.x, coord.y);
         }
         ret_val
     }
