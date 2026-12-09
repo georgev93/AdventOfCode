@@ -1,14 +1,33 @@
 use std::collections::HashMap;
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Coord {
-    pub x: isize,
-    pub y: isize,
+    pub x: usize,
+    pub y: usize,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Possibility {
+    Must,
+    Maybe,
+    No,
+}
+
+#[derive(Clone, PartialEq, Eq)]
 pub struct Grid {
     map: Vec<Vec<char>>,
-    width: usize,
-    height: usize,
+    size: usize,
+}
+
+impl std::fmt::Debug for Grid {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        writeln!(f, "{} x {} grid", self.size, self.size)?;
+        for line in &self.map {
+            let line_as_string: String = line.iter().collect();
+            writeln!(f, "{}", line_as_string)?;
+        }
+        Ok(())
+    }
 }
 
 impl<T: AsRef<str>> From<T> for Grid {
@@ -19,19 +38,17 @@ impl<T: AsRef<str>> From<T> for Grid {
             .lines()
             .map(|l| l.chars().collect::<Vec<char>>())
             .collect::<Vec<_>>();
-        let height = value_lines.len();
-        let width = value_lines[0].len();
+        let size = value_lines.len();
 
         Self {
             map: value_lines,
-            width,
-            height,
+            size,
         }
     }
 }
 
 impl Grid {
-    fn score(&self) -> u64 {
+    pub fn score(&self) -> u64 {
         let mut score = 0usize;
         for (row_num, row) in self.map.iter().enumerate() {
             for (col_num, c) in row.iter().enumerate() {
@@ -55,6 +72,90 @@ impl Grid {
         }
         score as u64
     }
+
+    fn evaluate_tile(&mut self, x: usize, y: usize) -> bool {
+        let curr_char = self.map[y][x];
+        if curr_char != '.' {
+            return false;
+        }
+        let north_possibility: Possibility = if y == 0 {
+            Possibility::No
+        } else {
+            match self.map[y - 1][x] {
+                '|' | '7' | 'F' => Possibility::Must,
+                '.' => Possibility::Maybe,
+                '#' | '-' | 'L' | 'J' => Possibility::No,
+                other => panic!("Other char encountered: {other}"),
+            }
+        };
+        let west_possibility: Possibility = if x == 0 {
+            Possibility::No
+        } else {
+            match self.map[y][x - 1] {
+                '-' | 'L' | 'F' => Possibility::Must,
+                '.' => Possibility::Maybe,
+                '#' | '|' | '7' | 'J' => Possibility::No,
+                other => panic!("Other char encountered: {other}"),
+            }
+        };
+        let south_possibility: Possibility = if y >= self.size - 1 {
+            Possibility::No
+        } else {
+            match self.map[y + 1][x] {
+                '|' | 'L' | 'J' => Possibility::Must,
+                '.' => Possibility::Maybe,
+                '#' | '-' | '7' | 'F' => Possibility::No,
+                other => panic!("Other char encountered: {other}"),
+            }
+        };
+        let east_possibility: Possibility = if x >= self.size - 1 {
+            Possibility::No
+        } else {
+            match self.map[y][x + 1] {
+                '-' | '7' | 'J' => Possibility::Must,
+                '.' => Possibility::Maybe,
+                '#' | '|' | 'F' | 'L' => Possibility::No,
+                other => panic!("Other char encountered: {other}"),
+            }
+        };
+        use Possibility::*;
+        let new_char: Option<char> = match (
+            north_possibility,
+            east_possibility,
+            south_possibility,
+            west_possibility,
+        ) {
+            (Must, Must, _, _) | (_, _, No, No) => Some('L'),
+            (Must, _, Must, _) | (_, No, _, No) => Some('|'),
+            (Must, _, _, Must) | (_, No, No, _) => Some('J'),
+            (_, Must, Must, _) | (No, _, _, No) => Some('F'),
+            (_, Must, _, Must) | (No, _, No, _) => Some('-'),
+            (_, _, Must, Must) | (No, No, _, _) => Some('7'),
+            (_, _, _, _) => None,
+        };
+        dbg!((x, y));
+        dbg!(north_possibility);
+        dbg!(east_possibility);
+        dbg!(south_possibility);
+        dbg!(west_possibility);
+        dbg!(new_char);
+        if let Some(new_char) = new_char {
+            self.map[y][x] = new_char;
+            true
+        } else {
+            false
+        }
+    }
+
+    pub fn deduce(&mut self) -> bool {
+        let mut ret_val = false;
+        for y in 0..self.size {
+            for x in 0..self.size {
+                ret_val |= self.evaluate_tile(x, y);
+            }
+        }
+        ret_val
+    }
 }
 
 #[cfg(test)]
@@ -63,14 +164,25 @@ mod tests {
 
     use super::*;
 
+    fn grid_from_file(file_name: impl AsRef<str>) -> Grid {
+        let file = FileParser::new(file_name.as_ref());
+        Grid::from(file.get_str())
+    }
+
     #[test]
     fn scoring() {
-        let ex2_file = FileParser::new("data/example2_solved.txt");
-        let ex2: Grid = ex2_file.get_str().into();
-        assert_eq!(ex2.score(), 50104);
+        assert_eq!(grid_from_file("data/example2_solved.txt").score(), 50104);
+        assert_eq!(grid_from_file("data/example3_solved.txt").score(), 1853455);
+    }
 
-        let ex3_file = FileParser::new("data/example3_solved.txt");
-        let ex3: Grid = ex3_file.get_str().into();
-        assert_eq!(ex3.score(), 1853455);
+    #[test]
+    fn grid_conversion() {
+        let mut ex1 = grid_from_file("data/example1.txt");
+        while ex1.deduce() {}
+        assert_eq!(ex1, grid_from_file("data/example1_solved.txt"));
+
+        let mut ex3 = grid_from_file("data/example3.txt");
+        while ex3.deduce() {}
+        assert_eq!(ex3, grid_from_file("data/example3_solved.txt"));
     }
 }
