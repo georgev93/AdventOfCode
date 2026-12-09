@@ -1,7 +1,9 @@
 mod coord;
+mod grid;
+mod possibility;
 
 pub mod file_parser;
-use crate::{coord::Grid, file_parser::FileParser};
+use crate::grid::Grid;
 
 pub fn solve_pt1(input_file: &str) -> u64 {
     let mut grid = Grid::from(input_file);
@@ -20,6 +22,8 @@ pub fn solve(input_file: &str) -> (u64, u64) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    use file_parser::FileParser;
 
     const EXAMPLE_PT1: u64 = 0;
     const EXAMPLE_PT2: u64 = 0;
