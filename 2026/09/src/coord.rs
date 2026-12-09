@@ -15,11 +15,36 @@ pub enum Possibility {
     No,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Possibilities {
+    pub n: Possibility,
+    pub e: Possibility,
+    pub s: Possibility,
+    pub w: Possibility,
+}
+
+impl Possibilities {
+    fn connection_needed(&self) -> bool {
+        let mut must = 0;
+        let mut no = 0;
+        let dirs = [&self.n, &self.e, &self.s, &self.w];
+        for dir in dirs {
+            match dir {
+                Possibility::No => no += 1,
+                Possibility::Must => must += 1,
+                Possibility::Maybe => {}
+            }
+        }
+        must > 0 || no == 2
+    }
+}
+
 #[derive(Clone)]
 pub struct Grid {
     map: Vec<Vec<char>>,
     size: usize,
     burnt: FxHashSet<Coord>,
+    needs_connection: FxHashSet<Coord>,
 }
 
 impl PartialEq for Grid {
@@ -37,6 +62,9 @@ impl std::fmt::Debug for Grid {
             let line_as_string: String = line.iter().collect();
             writeln!(f, "{}", line_as_string)?;
         }
+        for coord in &self.needs_connection {
+            writeln!(f, "({}, {})", coord.x, coord.y)?;
+        }
         Ok(())
     }
 }
@@ -44,14 +72,14 @@ impl std::fmt::Debug for Grid {
 impl<T: AsRef<str>> From<T> for Grid {
     fn from(value: T) -> Self {
         let mut burnt = FxHashSet::<Coord>::default();
-        let value_lines = value
+        let map = value
             .as_ref()
             .trim_ascii_end()
             .lines()
             .map(|l| l.chars().collect::<Vec<char>>())
             .collect::<Vec<_>>();
-        let size = value_lines.len();
-        for (y, row) in value_lines.iter().enumerate() {
+        let size = map.len();
+        for (y, row) in map.iter().enumerate() {
             for (x, c) in row.iter().enumerate() {
                 if c == &'.' {
                     burnt.insert(Coord { x, y });
@@ -59,11 +87,25 @@ impl<T: AsRef<str>> From<T> for Grid {
             }
         }
 
-        Self {
-            map: value_lines,
+        let mut ret_val = Self {
+            map,
             size,
-            burnt,
+            burnt: burnt.clone(),
+            needs_connection: FxHashSet::default(),
+        };
+
+        let mut needs_connection = FxHashSet::default();
+        for coord in burnt {
+            if let Some(possibilities) = ret_val.get_possibilities(coord.x, coord.y)
+                && possibilities.connection_needed()
+            {
+                needs_connection.insert(coord);
+            }
         }
+
+        ret_val.needs_connection = needs_connection;
+
+        ret_val
     }
 }
 
@@ -84,19 +126,16 @@ impl Grid {
                     'J' => 13,
                     other => panic!("Bad input: {other}"),
                 };
-                dbg!(c);
-                dbg!(base_value);
-                dbg!(trace_value);
                 score += base_value * trace_value;
             }
         }
         score as u64
     }
 
-    fn evaluate_tile(&mut self, x: usize, y: usize) -> bool {
+    fn get_possibilities(&self, x: usize, y: usize) -> Option<Possibilities> {
         let curr_char = self.map[y][x];
         if curr_char != '.' {
-            return false;
+            return None;
         }
         let north_possibility: Possibility = if y == 0 {
             Possibility::No
@@ -138,13 +177,26 @@ impl Grid {
                 other => panic!("Other char encountered: {other}"),
             }
         };
+        Some(Possibilities {
+            n: north_possibility,
+            e: east_possibility,
+            s: south_possibility,
+            w: west_possibility,
+        })
+    }
+
+    fn evaluate_tile(&mut self, x: usize, y: usize) -> bool {
         use Possibility::*;
-        let new_char: Option<char> = match (
-            north_possibility,
-            east_possibility,
-            south_possibility,
-            west_possibility,
-        ) {
+        let Some(possibilities) = self.get_possibilities(x, y) else {
+            return false;
+        };
+        let possibility_tuple = (
+            possibilities.n,
+            possibilities.e,
+            possibilities.s,
+            possibilities.w,
+        );
+        let new_char: Option<char> = match possibility_tuple {
             (Must, Must, _, _) | (_, _, No, No) => Some('L'),
             (Must, _, Must, _) | (_, No, _, No) => Some('|'),
             (Must, _, _, Must) | (_, No, No, _) => Some('J'),
@@ -153,19 +205,31 @@ impl Grid {
             (_, _, Must, Must) | (No, No, _, _) => Some('7'),
             (_, _, _, _) => None,
         };
-        if let Some(new_char) = new_char {
-            self.map[y][x] = new_char;
-            self.burnt.remove(&Coord { x, y });
-            true
-        } else {
-            false
+        let Some(new_char) = new_char else {
+            return false;
+        };
+        if possibilities.n != Possibility::No && self.burnt.contains(&Coord { x, y: y - 1 }) {
+            self.needs_connection.insert(Coord { x, y: y - 1 });
         }
+        if possibilities.e != Possibility::No && self.burnt.contains(&Coord { x: x + 1, y }) {
+            self.needs_connection.insert(Coord { x: x + 1, y });
+        }
+        if possibilities.s != Possibility::No && self.burnt.contains(&Coord { x, y: y + 1 }) {
+            self.needs_connection.insert(Coord { x, y: y + 1 });
+        }
+        if possibilities.w != Possibility::No && self.burnt.contains(&Coord { x: x - 1, y }) {
+            self.needs_connection.insert(Coord { x: x - 1, y });
+        }
+        self.map[y][x] = new_char;
+        self.burnt.remove(&Coord { x, y });
+        self.needs_connection.remove(&Coord { x, y });
+        true
     }
 
     pub fn deduce_once(&mut self) -> bool {
         let mut ret_val = false;
-        let burnt_traces_clone = self.burnt.clone();
-        for coord in burnt_traces_clone {
+        let needs_connection_clone = self.needs_connection.clone();
+        for coord in needs_connection_clone {
             ret_val |= self.evaluate_tile(coord.x, coord.y);
         }
         ret_val
