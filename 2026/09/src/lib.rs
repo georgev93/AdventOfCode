@@ -5,7 +5,7 @@ use crate::{coord::Grid, file_parser::FileParser};
 
 pub fn solve_pt1(input_file: &str) -> u64 {
     let mut grid = Grid::from(input_file);
-    while grid.deduce() {}
+    grid.deduce();
     grid.score()
 }
 

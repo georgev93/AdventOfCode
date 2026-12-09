@@ -162,13 +162,17 @@ impl Grid {
         }
     }
 
-    pub fn deduce(&mut self) -> bool {
+    pub fn deduce_once(&mut self) -> bool {
         let mut ret_val = false;
         let burnt_traces_clone = self.burnt.clone();
         for coord in burnt_traces_clone {
             ret_val |= self.evaluate_tile(coord.x, coord.y);
         }
         ret_val
+    }
+
+    pub fn deduce(&mut self) {
+        while self.deduce_once() {}
     }
 }
 
@@ -192,11 +196,11 @@ mod tests {
     #[test]
     fn grid_conversion() {
         let mut ex1 = grid_from_file("data/example1.txt");
-        while ex1.deduce() {}
+        ex1.deduce();
         assert_eq!(ex1, grid_from_file("data/example1_solved.txt"));
 
         let mut ex3 = grid_from_file("data/example3.txt");
-        while ex3.deduce() {}
+        ex3.deduce();
         assert_eq!(ex3, grid_from_file("data/example3_solved.txt"));
     }
 }
