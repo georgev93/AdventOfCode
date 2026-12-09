@@ -1,5 +1,6 @@
 mod instantiation;
 mod scoring;
+mod walker;
 
 use rustc_hash::FxHashSet;
 
@@ -8,10 +9,10 @@ use crate::possibility::{Possibilities, Possibility};
 
 #[derive(Clone)]
 pub struct Grid {
-    map: Vec<Vec<char>>,
-    size: usize,
-    burnt: FxHashSet<Coord>,
-    needs_connection: FxHashSet<Coord>,
+    pub map: Vec<Vec<char>>,
+    pub size: usize,
+    pub burnt: FxHashSet<Coord>,
+    pub needs_connection: FxHashSet<Coord>,
 }
 
 impl PartialEq for Grid {

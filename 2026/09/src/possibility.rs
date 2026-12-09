@@ -1,3 +1,5 @@
+use crate::direction::Direction;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Possibility {
     Must,
@@ -11,14 +13,6 @@ pub struct Possibilities {
     pub e: Possibility,
     pub s: Possibility,
     pub w: Possibility,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Direction {
-    North,
-    East,
-    South,
-    West,
 }
 
 impl Possibilities {

@@ -1,4 +1,5 @@
 mod coord;
+mod direction;
 mod grid;
 mod possibility;
 
