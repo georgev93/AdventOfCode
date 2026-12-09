@@ -96,21 +96,7 @@ impl Grid {
         let Some(possibilities) = self.get_possibilities(x, y) else {
             return false;
         };
-        let possibility_tuple = (
-            possibilities.n,
-            possibilities.e,
-            possibilities.s,
-            possibilities.w,
-        );
-        let new_char: Option<char> = match possibility_tuple {
-            (Must, Must, _, _) | (_, _, No, No) => Some('L'),
-            (Must, _, Must, _) | (_, No, _, No) => Some('|'),
-            (Must, _, _, Must) | (_, No, No, _) => Some('J'),
-            (_, Must, Must, _) | (No, _, _, No) => Some('F'),
-            (_, Must, _, Must) | (No, _, No, _) => Some('-'),
-            (_, _, Must, Must) | (No, No, _, _) => Some('7'),
-            (_, _, _, _) => None,
-        };
+        let new_char: Option<char> = possibilities.get_char_opt();
         let Some(new_char) = new_char else {
             return false;
         };
