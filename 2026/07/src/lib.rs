@@ -19,59 +19,59 @@ pub fn solve_pt1(input_file: &str) -> u64 {
 }
 
 pub fn solve_pt2(input_file: &str) -> u64 {
-    let mut map = Map::default();
-    let mut relations: Vec<Relation> = input_file.lines().map(|l| l.into()).collect::<Vec<_>>();
-    for relation in &relations {
-        map.push(relation.clone());
-    }
-    dbg!(map.resolve_and_get_or_rules("FDSR", vec![]));
-    let mut resolved_last = 0;
-    for _ in 0..10 {
-        'without_replacement: loop {
-            // println!("Iteration: {i}");
-            let resolved = map.resolve_all();
-            if resolved == resolved_last {
-                break 'without_replacement;
-            }
-            resolved_last = resolved;
-            let mut relations_to_remove = vec![];
-            for (idx, relation) in relations.iter().enumerate() {
-                if matches!(map.push_if_helpful(relation.clone()), Usefulness::FullyUsed) {
-                    relations_to_remove.push(idx);
-                }
-            }
-            for rel_rm in relations_to_remove.into_iter().rev() {
-                relations.remove(rel_rm);
-            }
-        }
-        if relations
-            .iter()
-            .flat_map(|r| {
-                let mut possibilities = vec![r.clone()];
-                possibilities.extend(r.get_alternates());
-                possibilities
-            })
-            .map(|r| map.push_stronger_alternate(r))
-            .all(|res| !res)
-        {
-            // map.find_actual_x();
-            return 0;
-            // panic!("No stronger alternatives were pushed");
-        }
-        // for relation in &relations {
-        //     map.push_stronger_alternate(relation.clone());
-        // }
-    }
-    let mut rules = map.resolve_and_get_or_rules("FDSR", vec![]).unwrap();
-    rules.sort();
-    rules.dedup();
-    let mut ids = rules.iter().flat_map(|r| r.used_ids()).collect::<Vec<_>>();
-    ids.sort();
-    ids.dedup();
-    dbg!(ids.len());
-    dbg!(rules.len());
-    dbg!(rules);
-    2
+    // let mut map = Map::default();
+    // let mut relations: Vec<Relation> = input_file.lines().map(|l| l.into()).collect::<Vec<_>>();
+    // for relation in &relations {
+    //     map.push(relation.clone());
+    // }
+    // dbg!(map.resolve_and_get_or_rules("FDSR", vec![]));
+    // let mut resolved_last = 0;
+    // for _ in 0..10 {
+    //     'without_replacement: loop {
+    //         // println!("Iteration: {i}");
+    //         let resolved = map.resolve_all();
+    //         if resolved == resolved_last {
+    //             break 'without_replacement;
+    //         }
+    //         resolved_last = resolved;
+    //         let mut relations_to_remove = vec![];
+    //         for (idx, relation) in relations.iter().enumerate() {
+    //             if matches!(map.push_if_helpful(relation.clone()), Usefulness::FullyUsed) {
+    //                 relations_to_remove.push(idx);
+    //             }
+    //         }
+    //         for rel_rm in relations_to_remove.into_iter().rev() {
+    //             relations.remove(rel_rm);
+    //         }
+    //     }
+    //     if relations
+    //         .iter()
+    //         .flat_map(|r| {
+    //             let mut possibilities = vec![r.clone()];
+    //             possibilities.extend(r.get_alternates());
+    //             possibilities
+    //         })
+    //         .map(|r| map.push_stronger_alternate(r))
+    //         .all(|res| !res)
+    //     {
+    //         // map.find_actual_x();
+    //         return 0;
+    //         // panic!("No stronger alternatives were pushed");
+    //     }
+    //     // for relation in &relations {
+    //     //     map.push_stronger_alternate(relation.clone());
+    //     // }
+    // }
+    // let mut rules = map.resolve_and_get_or_rules("FDSR", vec![]).unwrap();
+    // rules.sort();
+    // rules.dedup();
+    // let mut ids = rules.iter().flat_map(|r| r.used_ids()).collect::<Vec<_>>();
+    // ids.sort();
+    // ids.dedup();
+    // dbg!(ids.len());
+    // dbg!(rules.len());
+    // dbg!(rules);
+    1
 }
 
 pub fn solve(input_file: &str) -> (u64, u64) {
