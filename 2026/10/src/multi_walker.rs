@@ -31,6 +31,32 @@ impl std::fmt::Debug for MultiWalker<'_> {
     }
 }
 
+impl std::fmt::Display for MultiWalker<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let mut lake_grid = self.lake.grid.clone();
+        writeln!(f, "Steps: {}", self.steps)?;
+        if self.children.is_empty() {
+            for coord in self.walkers.iter().map(|w| w.position) {
+                lake_grid[coord.y][coord.x] = 'W';
+            }
+            for line in lake_grid {
+                let line_as_string: String = line.iter().collect();
+                writeln!(f, "{}", line_as_string)?;
+            }
+        } else {
+            writeln!(f, "Children: {}", self.children.len())?;
+            for child in &self.children {
+                writeln!(f, "{}", child)?;
+            }
+        }
+        // writeln!(f, "CHILDREN:")?;
+        // for child in &self.children {
+        //     writeln!(f, "{}", child)?;
+        // }
+        Ok(())
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum MultiWalkResult {
     Stuck,
@@ -41,8 +67,8 @@ pub enum MultiWalkResult {
 impl<'a> From<&'a CrystalLake> for MultiWalker<'a> {
     fn from(value: &'a CrystalLake) -> Self {
         let mut single_walkers = Vec::new();
-        for robot_start in &value.robots {
-            single_walkers.push(SingleWalker::new(value, robot_start.to_owned()));
+        for (_, path) in &value.robots {
+            single_walkers.push(SingleWalker::new(value, path.as_ref().unwrap().to_owned()));
         }
         Self {
             lake: value,
@@ -55,35 +81,31 @@ impl<'a> From<&'a CrystalLake> for MultiWalker<'a> {
 
 impl MultiWalker<'_> {
     fn get_availible_dirs(&self) -> Vec<Direction> {
-        let mut dirs_for_walkers: Vec<Vec<Direction>> = Vec::new();
+        let mut dirs_for_walkers: Vec<Direction> = Vec::new();
         for walker in &self.walkers {
-            dirs_for_walkers.push(walker.get_walked_directions());
+            if let Some(progress_direction) = walker.get_progress_direction() {
+                dirs_for_walkers.push(progress_direction);
+            }
         }
-        let mut possible_dirs = dirs_for_walkers
-            .into_iter()
-            .flatten()
-            .collect::<Vec<Direction>>();
-        possible_dirs.sort();
-        possible_dirs.dedup();
-        possible_dirs
+        dirs_for_walkers.sort();
+        dirs_for_walkers.dedup();
+        dirs_for_walkers
     }
 
     fn move_all(&mut self, dir: &Direction) -> MultiWalkResult {
-        let mut at_least_one_on_walked_tile = false;
-        let mut at_least_one_on_unvisited_tile = false;
+        let mut any_progress_was_made = false;
+        let mut any_new_tiles = false;
         for walker in self.walkers.iter_mut() {
-            walker.walk(dir);
-            at_least_one_on_walked_tile |= walker.is_on_walked_tile();
-            at_least_one_on_unvisited_tile |= !walker.is_on_previously_visited_tile();
+            any_progress_was_made |= walker.walk(dir);
+            any_new_tiles |= walker.is_on_new_tile();
         }
-        let is_valid_move = at_least_one_on_walked_tile && at_least_one_on_unvisited_tile;
-        if !is_valid_move {
-            return MultiWalkResult::Stuck;
-        }
+        self.steps += 1;
         if self.walkers.iter().all(SingleWalker::is_sheltered) {
             return MultiWalkResult::Finished;
         }
-        self.steps += 1;
+        if !any_progress_was_made || !any_new_tiles {
+            return MultiWalkResult::Stuck;
+        }
         MultiWalkResult::Walked
     }
 
@@ -129,7 +151,6 @@ impl MultiWalker<'_> {
                             MultiWalkResult::Walked => self.children.push(new_child),
                             MultiWalkResult::Finished => {
                                 self.absorb_other(new_child);
-                                dbg!("Finished");
                                 return MultiWalkResult::Finished;
                             }
                         }

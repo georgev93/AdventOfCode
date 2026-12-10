@@ -40,27 +40,31 @@ pub fn solve_pt2(input_file: &str) -> u64 {
         .collect::<Vec<_>>();
 
     let mut lake_score = vec![0u64; lakes.len()];
-    let mut walked_tiles_per_lake: Vec<Vec<Coord>> = vec![Vec::new(); lakes.len()];
+    let mut walked_tiles_per_lake: Vec<Vec<Vec<Coord>>> = vec![Vec::new(); lakes.len()];
     for (lake_num, lake) in lakes.iter_mut().enumerate() {
         for walker in lake.get_walkers().iter_mut() {
             loop {
                 if walker.walk() == WalkResult::AtShelter {
                     lake_score[lake_num] += walker.distance_traveled as u64;
-                    walked_tiles_per_lake[lake_num].extend(&walker.visited);
+                    walked_tiles_per_lake[lake_num].push(walker.visited.clone());
                     break;
                 }
             }
         }
     }
     for (i, walked_tiles) in walked_tiles_per_lake.into_iter().enumerate() {
-        lakes[i].record_walked_tiles(&walked_tiles);
+        for walked_tile_per_section in walked_tiles {
+            lakes[i].record_walked_tiles(&walked_tile_per_section);
+        }
     }
     let mut multi_lake_walker = MultiWalker::from(&lakes[0]);
-    dbg!(&lakes[0]);
-    for _ in 0..20 {
+    // dbg!(&lakes[1]);
+    for _ in 0..6 {
         multi_lake_walker.progress();
     }
+    println!("{}", multi_lake_walker);
     dbg!(multi_lake_walker.get_num_of_children());
+    dbg!(multi_lake_walker.steps);
     1
 }
 

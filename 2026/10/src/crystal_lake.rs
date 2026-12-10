@@ -6,8 +6,8 @@ use crate::{
 
 #[derive(Clone)]
 pub struct CrystalLake {
-    grid: Vec<Vec<char>>,
-    pub robots: Vec<Coord>,
+    pub grid: Vec<Vec<char>>,
+    pub robots: Vec<(Coord, Option<Vec<Coord>>)>,
     shelters: Vec<Coord>,
     walked_grid: Vec<Vec<bool>>,
     grid_width: usize,
@@ -43,7 +43,7 @@ impl<T: AsRef<str>> From<T> for CrystalLake {
             let row_as_chars = row.chars().collect::<Vec<char>>();
             for (x, c) in row_as_chars.iter().enumerate() {
                 if c == &'@' {
-                    robots.push(Coord { x, y });
+                    robots.push((Coord { x, y }, None));
                 } else if c == &'S' {
                     shelters.push(Coord { x, y });
                 }
@@ -90,10 +90,19 @@ impl CrystalLake {
     }
 
     pub fn get_walkers(&self) -> Vec<Walker<'_>> {
-        self.robots.iter().map(|&c| Walker::new(self, c)).collect()
+        self.robots
+            .iter()
+            .map(|&(c, _)| Walker::new(self, c))
+            .collect()
     }
 
     pub fn record_walked_tiles(&mut self, walked_coords: &[Coord]) {
+        let start = walked_coords[0];
+        for (robot_start, path_opt) in self.robots.iter_mut() {
+            if *robot_start == start {
+                *path_opt = Some(walked_coords.into());
+            }
+        }
         for coord in walked_coords {
             self.walked_grid[coord.y][coord.x] = true;
         }
