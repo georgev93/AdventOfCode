@@ -6,6 +6,7 @@ mod walker;
 
 pub mod file_parser;
 use crate::coord::Coord;
+use crate::multi_walker::{MultiWalkResult, MultiWalker};
 use crate::{
     file_parser::{FileParser, str_split_at_blank_lines},
     walker::WalkResult,
@@ -54,7 +55,14 @@ pub fn solve_pt2(input_file: &str) -> u64 {
     for (i, walked_tiles) in walked_tiles_per_lake.into_iter().enumerate() {
         lakes[i].record_walked_tiles(&walked_tiles);
     }
-    0
+    for lake in lakes {
+        let mut multi_walker = MultiWalker::from(&lake);
+        for _ in 0..10 {
+            multi_walker.progress();
+            dbg!(&multi_walker);
+        }
+    }
+    1
 }
 
 pub fn solve(input_file: &str) -> (u64, u64) {

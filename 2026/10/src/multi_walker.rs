@@ -12,9 +12,10 @@ pub struct MultiWalker<'a> {
     lake: &'a CrystalLake,
     walkers: Vec<SingleWalker<'a>>,
     children: Vec<MultiWalker<'a>>,
-    steps: u64,
+    pub steps: u64,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum MultiWalkResult {
     Stuck,
     Walked,
@@ -66,10 +67,24 @@ impl MultiWalker<'_> {
         if self.walkers.iter().all(SingleWalker::is_sheltered) {
             return MultiWalkResult::Finished;
         }
+        self.steps += 1;
         MultiWalkResult::Walked
     }
 
-    fn progress(&mut self) -> MultiWalkResult {
+    fn absorb_child(&mut self, child_index: usize) {
+        let child = self.children.remove(child_index);
+        self.children.clear();
+        self.steps = child.steps;
+        self.walkers = child.walkers;
+    }
+
+    fn absorb_other(&mut self, other: Self) {
+        self.children.clear();
+        self.steps = other.steps;
+        self.walkers = other.walkers;
+    }
+
+    pub fn progress(&mut self) -> MultiWalkResult {
         if self.children.is_empty() {
             let availble_dirs = self.get_availible_dirs();
             return match availble_dirs.len() {
@@ -85,6 +100,7 @@ impl MultiWalker<'_> {
                             MultiWalkResult::Stuck => {}
                             MultiWalkResult::Walked => self.children.push(new_child),
                             MultiWalkResult::Finished => {
+                                self.absorb_other(new_child);
                                 return MultiWalkResult::Finished;
                             }
                         }
@@ -105,6 +121,7 @@ impl MultiWalker<'_> {
                 }
                 MultiWalkResult::Walked => {}
                 MultiWalkResult::Finished => {
+                    self.absorb_child(idx);
                     return MultiWalkResult::Finished;
                 }
             }
