@@ -62,7 +62,7 @@ impl<'a> SingleWalker<'a> {
     }
 
     pub fn is_on_previously_visited_tile(&self) -> bool {
-        self.visited.contains(&self.position)
+        self.visited.contains(&self.position) || self.visited.is_empty()
     }
 
     pub fn is_sheltered(&self) -> bool {

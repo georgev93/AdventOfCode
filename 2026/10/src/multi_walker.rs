@@ -71,11 +71,14 @@ impl MultiWalker<'_> {
     fn move_all(&mut self, dir: &Direction) -> MultiWalkResult {
         let mut at_least_one_on_walked_tile = false;
         let mut at_least_one_on_unvisited_tile = false;
+        // dbg!(dir);
         for walker in self.walkers.iter_mut() {
             walker.walk(dir);
             at_least_one_on_walked_tile |= walker.is_on_walked_tile();
             at_least_one_on_unvisited_tile |= !walker.is_on_previously_visited_tile();
         }
+        // dbg!(at_least_one_on_walked_tile);
+        // dbg!(at_least_one_on_unvisited_tile);
         let is_valid_move = at_least_one_on_walked_tile && at_least_one_on_unvisited_tile;
         if !is_valid_move {
             return MultiWalkResult::Stuck;
@@ -112,9 +115,13 @@ impl MultiWalker<'_> {
                 _ => {
                     for dir in availble_dirs {
                         let mut new_child = self.clone();
+                        new_child.children.clear();
                         match new_child.move_all(&dir) {
                             MultiWalkResult::Stuck => {}
-                            MultiWalkResult::Walked => self.children.push(new_child),
+                            MultiWalkResult::Walked => {
+                                // dbg!(&new_child);
+                                self.children.push(new_child)
+                            }
                             MultiWalkResult::Finished => {
                                 self.absorb_other(new_child);
                                 return MultiWalkResult::Finished;
