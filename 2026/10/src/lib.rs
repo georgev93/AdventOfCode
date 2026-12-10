@@ -57,12 +57,12 @@ pub fn solve_pt2(input_file: &str) -> u64 {
             lakes[i].record_walked_tiles(&walked_tile_per_section);
         }
     }
-    let mut multi_lake_walker = MultiWalker::from(&lakes[0]);
+    let mut multi_lake_walker = MultiWalker::from(&lakes[2]);
     // dbg!(&lakes[1]);
-    for _ in 0..6 {
+    for _ in 0..40 {
         multi_lake_walker.progress();
     }
-    println!("{}", multi_lake_walker);
+    // println!("{}", multi_lake_walker);
     dbg!(multi_lake_walker.get_num_of_children());
     dbg!(multi_lake_walker.steps);
     1

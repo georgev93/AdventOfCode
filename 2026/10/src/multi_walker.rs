@@ -5,12 +5,14 @@ use crate::{
     crystal_lake::CrystalLake,
     direction::{Direction, WALK_DIRS},
 };
+use rustc_hash::FxHashSet;
 use single_walker::SingleWalker;
 
 #[derive(Clone)]
 pub struct MultiWalker<'a> {
     lake: &'a CrystalLake,
     pub walkers: Vec<SingleWalker<'a>>,
+    seen_walker_positions: FxHashSet<Vec<Coord>>,
     children: Vec<MultiWalker<'a>>,
     pub steps: u64,
 }
@@ -74,6 +76,7 @@ impl<'a> From<&'a CrystalLake> for MultiWalker<'a> {
             lake: value,
             walkers: single_walkers,
             children: vec![],
+            seen_walker_positions: FxHashSet::default(),
             steps: 0,
         }
     }
@@ -94,16 +97,23 @@ impl MultiWalker<'_> {
 
     fn move_all(&mut self, dir: &Direction) -> MultiWalkResult {
         let mut any_progress_was_made = false;
-        let mut any_new_tiles = false;
+        // let mut any_new_tiles = false;
         for walker in self.walkers.iter_mut() {
             any_progress_was_made |= walker.walk(dir);
-            any_new_tiles |= walker.is_on_new_tile();
+            // any_new_tiles |= walker.is_on_new_tile();
         }
         self.steps += 1;
         if self.walkers.iter().all(SingleWalker::is_sheltered) {
             return MultiWalkResult::Finished;
         }
-        if !any_progress_was_made || !any_new_tiles {
+        if !any_progress_was_made {
+            return MultiWalkResult::Stuck;
+        }
+        let mut current_walker_positions = Vec::new();
+        for walker in &self.walkers {
+            current_walker_positions.push(walker.position);
+        }
+        if !self.seen_walker_positions.insert(current_walker_positions) {
             return MultiWalkResult::Stuck;
         }
         MultiWalkResult::Walked
@@ -114,6 +124,7 @@ impl MultiWalker<'_> {
         self.children.clear();
         self.steps = child.steps;
         self.walkers = child.walkers;
+        self.seen_walker_positions = child.seen_walker_positions;
     }
 
     pub fn get_num_of_children(&self) -> u64 {
