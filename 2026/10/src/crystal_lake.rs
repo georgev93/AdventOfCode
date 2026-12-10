@@ -39,7 +39,7 @@ impl<T: AsRef<str>> From<T> for CrystalLake {
 }
 
 impl CrystalLake {
-    fn available_directions_at(&self, c: Coord) -> Vec<Direction> {
+    pub fn available_directions_at(&self, c: Coord) -> Vec<Direction> {
         let mut directions = Vec::new();
         let possible_directions = [
             Direction::North,
@@ -57,7 +57,7 @@ impl CrystalLake {
         directions
     }
 
-    fn get_coord_from_direction(&self, c: Coord, d: Direction) -> Option<Coord> {
+    pub fn get_coord_from_direction(&self, c: Coord, d: Direction) -> Option<Coord> {
         use Direction::*;
         if c.x == 0 && (d == West || d == SouthWest || d == NorthWest) {
             return None;
@@ -72,10 +72,18 @@ impl CrystalLake {
         Some(c.direction(d))
     }
 
-    fn is_walkable_tile(&self, c: Coord) -> bool {
+    pub fn is_walkable_tile(&self, c: Coord) -> bool {
         match self.grid[c.y][c.x] {
             '.' | '@' | 'S' => true,
             '#' => false,
+            _ => panic!("Weird char encountered"),
+        }
+    }
+
+    pub fn is_shelter(&self, c: Coord) -> bool {
+        match self.grid[c.y][c.x] {
+            'S' => true,
+            _ => false,
         }
     }
 }

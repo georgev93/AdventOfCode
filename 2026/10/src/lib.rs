@@ -1,6 +1,7 @@
 mod coord;
 mod crystal_lake;
 mod direction;
+mod walker;
 
 pub mod file_parser;
 use crate::file_parser::FileParser;

@@ -1,0 +1,103 @@
+use crate::coord::Coord;
+use crate::crystal_lake::CrystalLake;
+use crate::direction::Direction;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum WalkResult {
+    Stuck,
+    Walked,
+    Split,
+    AtShelter,
+}
+
+pub struct Walker<'a> {
+    lake: &'a CrystalLake,
+    pos: Coord,
+    distance_traveled: usize,
+    visited: Vec<Coord>,
+    child_walkers: Vec<Walker<'a>>,
+}
+
+impl<'a> Walker<'a> {
+    pub fn new(lake: &'a CrystalLake, pos: Coord) -> Self {
+        Self {
+            lake,
+            pos,
+            distance_traveled: 0,
+            visited: vec![pos],
+            child_walkers: vec![],
+        }
+    }
+
+    pub fn walk(&mut self) -> WalkResult {
+        if !self.child_walkers.is_empty() {
+            let mut stuck_children_indicies = vec![];
+            let mut successful_walker_idx = None;
+            'child: for (i, child_walker) in self.child_walkers.iter_mut().enumerate() {
+                match child_walker.walk() {
+                    WalkResult::AtShelter => {
+                        successful_walker_idx = Some(i);
+                        break 'child;
+                    }
+                    WalkResult::Walked | WalkResult::Split => {}
+                    WalkResult::Stuck => stuck_children_indicies.push(i),
+                }
+            }
+            if let Some(idx) = successful_walker_idx {
+                let successful_walker = self.child_walkers.remove(idx);
+                self.child_walkers = vec![successful_walker];
+                return WalkResult::AtShelter;
+            }
+            for stuck_child_idx in stuck_children_indicies.into_iter().rev() {
+                self.child_walkers.remove(stuck_child_idx);
+            }
+            if self.child_walkers.is_empty() {
+                return WalkResult::Stuck;
+            } else {
+                return WalkResult::Walked;
+            }
+        }
+        if self.lake.is_shelter(self.pos) {
+            return WalkResult::AtShelter;
+        }
+        let possible_directions = self.lake.available_directions_at(self.pos);
+        let possible_coords = possible_directions
+            .into_iter()
+            .filter_map(|dir| {
+                let possible_coord = self.lake.get_coord_from_direction(self.pos, dir)?;
+                if self.visited.contains(&possible_coord) {
+                    None
+                } else {
+                    Some(possible_coord)
+                }
+            })
+            .collect::<Vec<Coord>>();
+
+        match possible_coords.len() {
+            0 => WalkResult::Stuck,
+            1 => {
+                let new_coord = possible_coords[0];
+                self.pos = new_coord;
+                self.distance_traveled += 1;
+                self.visited.push(new_coord);
+                WalkResult::Walked
+            }
+            _ => {
+                let mut new_walkers = Vec::new();
+                for new_coord in possible_coords {
+                    let mut new_visited_vec = self.visited.clone();
+                    new_visited_vec.push(new_coord);
+                    new_walkers.push(Walker {
+                        lake: self.lake,
+                        pos: new_coord,
+                        distance_traveled: self.distance_traveled + 1,
+                        visited: new_visited_vec,
+                        child_walkers: vec![],
+                    });
+                }
+                self.child_walkers = new_walkers;
+                WalkResult::Split
+            }
+        }
+    }
+}
