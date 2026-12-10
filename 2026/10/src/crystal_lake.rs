@@ -1,0 +1,81 @@
+use crate::{coord::Coord, direction::Direction};
+
+pub struct CrystalLake {
+    grid: Vec<Vec<char>>,
+    robots: Vec<Coord>,
+    shelters: Vec<Coord>,
+    grid_width: usize,
+    grid_height: usize,
+}
+
+impl<T: AsRef<str>> From<T> for CrystalLake {
+    fn from(value: T) -> Self {
+        let mut grid = Vec::new();
+        let mut robots = Vec::new();
+        let mut shelters = Vec::new();
+        let value = value.as_ref();
+        for (y, row) in value.lines().into_iter().enumerate() {
+            let row_as_chars = row.chars().collect::<Vec<char>>();
+            for (x, c) in row_as_chars.iter().enumerate() {
+                if c == &'@' {
+                    robots.push(Coord { x, y });
+                } else if c == &'S' {
+                    shelters.push(Coord { x, y });
+                }
+            }
+            grid.push(row_as_chars);
+        }
+        let grid_width = grid[0].len();
+        let grid_height = grid.len();
+
+        Self {
+            grid,
+            robots,
+            shelters,
+            grid_width,
+            grid_height,
+        }
+    }
+}
+
+impl CrystalLake {
+    fn available_directions_at(&self, c: Coord) -> Vec<Direction> {
+        let mut directions = Vec::new();
+        let possible_directions = [
+            Direction::North,
+            Direction::East,
+            Direction::South,
+            Direction::West,
+        ];
+        for direction in possible_directions {
+            if let Some(possible_coord) = self.get_coord_from_direction(c, direction)
+                && self.is_walkable_tile(possible_coord)
+            {
+                directions.push(direction);
+            }
+        }
+        directions
+    }
+
+    fn get_coord_from_direction(&self, c: Coord, d: Direction) -> Option<Coord> {
+        use Direction::*;
+        if c.x == 0 && (d == West || d == SouthWest || d == NorthWest) {
+            return None;
+        } else if c.x >= self.grid_width - 1 && (d == East || d == SouthEast || d == NorthEast) {
+            return None;
+        }
+        if c.y == 0 && (d == North || d == NorthEast || d == NorthWest) {
+            return None;
+        } else if c.y >= self.grid_height - 1 && (d == South || d == SouthEast || d == SouthWest) {
+            return None;
+        }
+        Some(c.direction(d))
+    }
+
+    fn is_walkable_tile(&self, c: Coord) -> bool {
+        match self.grid[c.y][c.x] {
+            '.' | '@' | 'S' => true,
+            '#' => false,
+        }
+    }
+}
