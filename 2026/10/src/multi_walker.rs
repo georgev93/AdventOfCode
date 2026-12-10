@@ -15,15 +15,21 @@ pub struct MultiWalker<'a> {
     pub steps: u64,
 }
 
-// impl std::fmt::Debug for MultiWalker<'_> {
-//     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-//         writeln!(f, "{} x {} grid", self.size, self.size)?;
-//         for line in &self.map {
-//             let line_as_string: String = line.iter().collect();
-//             writeln!(f, "{}", line_as_string)?;
-//         }
-//     }
-// }
+impl std::fmt::Debug for MultiWalker<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        writeln!(f, "{} steps", self.steps)?;
+        writeln!(f, "    Walkers: ")?;
+        for walker in &self.walkers {
+            writeln!(f, "        {:?}, ", walker)?;
+        }
+        writeln!(f, "    Children: ")?;
+        for child in &self.children {
+            writeln!(f, "        {:?}", child)?;
+        }
+        writeln!(f)?;
+        Ok(())
+    }
+}
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum MultiWalkResult {
@@ -64,13 +70,13 @@ impl MultiWalker<'_> {
 
     fn move_all(&mut self, dir: &Direction) -> MultiWalkResult {
         let mut at_least_one_on_walked_tile = false;
-        let mut none_on_previously_visited_tile = true;
+        let mut at_least_one_on_unvisited_tile = false;
         for walker in self.walkers.iter_mut() {
             walker.walk(dir);
             at_least_one_on_walked_tile |= walker.is_on_walked_tile();
-            none_on_previously_visited_tile &= !walker.is_on_previously_visited_tile();
+            at_least_one_on_unvisited_tile |= !walker.is_on_previously_visited_tile();
         }
-        let is_valid_move = at_least_one_on_walked_tile && none_on_previously_visited_tile;
+        let is_valid_move = at_least_one_on_walked_tile && at_least_one_on_unvisited_tile;
         if !is_valid_move {
             return MultiWalkResult::Stuck;
         }

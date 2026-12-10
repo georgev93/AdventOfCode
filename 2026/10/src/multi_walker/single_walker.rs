@@ -1,10 +1,29 @@
+use std::fmt::Display;
+
 use crate::{coord::Coord, crystal_lake::CrystalLake, direction::Direction};
 
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct SingleWalker<'a> {
     pub position: Coord,
     pub visited: Vec<Coord>,
     lake: &'a CrystalLake,
+}
+
+impl std::fmt::Debug for SingleWalker<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "position: {}", self.position)?;
+        write!(f, ", --- Visited: ")?;
+        for visited in &self.visited {
+            write!(f, "{}, ", visited)?;
+        }
+        Ok(())
+    }
+}
+
+impl Display for SingleWalker<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}", self.position)
+    }
 }
 
 impl<'a> SingleWalker<'a> {

@@ -63,12 +63,15 @@ pub fn solve_pt2(input_file: &str) -> u64 {
     //     }
     // }
     let mut multi_lake_walker = MultiWalker::from(&lakes[0]);
+    dbg!(&lakes[0]);
     // while multi_lake_walker.progress() != MultiWalkResult::Finished {}
-    for _ in 0..30 {
+    for _ in 0..2 {
         multi_lake_walker.progress();
+        // dbg!("New iteration");
+        dbg!(&multi_lake_walker);
     }
     // dbg!(&multi_lake_walker);
-    // multi_lake_walker.steps
+    dbg!(multi_lake_walker.steps);
     1
 }
 
