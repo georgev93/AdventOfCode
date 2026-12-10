@@ -27,6 +27,7 @@ impl PartialEq for Term {
 
 impl Eq for Term {}
 
+#[derive(Debug, PartialEq, Eq)]
 pub struct Equation {
     pub terms: Vec<Term>,
     pub rhs: Coord,
@@ -108,5 +109,115 @@ impl From<Relation> for Equation {
                 }
             }
         }
+    }
+}
+
+impl Equation {
+    pub fn get_related_variables(&self) -> Vec<RelationID> {
+        let mut relation_ids: Vec<RelationID> = Vec::new();
+        for term in &self.terms {
+            relation_ids.push(term.variable.clone());
+        }
+        relation_ids
+    }
+
+    pub fn uses_variable(&self, id: &RelationID) -> bool {
+        self.get_related_variables().contains(id)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn abs_instantiation() {
+        let abs_rule: Equation = Relation::from("A is at 3,4").into();
+        assert_eq!(
+            abs_rule,
+            Equation {
+                terms: vec![Term {
+                    variable: "A".into(),
+                    coefficient: 1.0
+                }],
+                rhs: Coord { x: 3, y: 4 }
+            }
+        );
+    }
+
+    #[test]
+    fn between_instantiation() {
+        let between_rule: Equation = Relation::from("D is between E and B").into();
+        assert_eq!(
+            between_rule,
+            Equation {
+                terms: vec![
+                    Term {
+                        variable: "B".into(),
+                        coefficient: 0.5
+                    },
+                    Term {
+                        variable: "D".into(),
+                        coefficient: -1.0
+                    },
+                    Term {
+                        variable: "E".into(),
+                        coefficient: 0.5
+                    }
+                ],
+                rhs: Coord { x: 0, y: 0 }
+            }
+        );
+    }
+
+    #[test]
+    fn double_instantiation() {
+        let double_rule: Equation = Relation {
+            id: "B".into(),
+            rel_type: RelationType::DoubleDist("E".into(), "D".into()),
+        }
+        .into();
+        assert_eq!(
+            double_rule,
+            Equation {
+                terms: vec![
+                    Term {
+                        variable: "B".into(),
+                        coefficient: 0.5
+                    },
+                    Term {
+                        variable: "D".into(),
+                        coefficient: -1.0
+                    },
+                    Term {
+                        variable: "E".into(),
+                        coefficient: 0.5
+                    }
+                ],
+                rhs: Coord { x: 0, y: 0 }
+            }
+        );
+        assert_eq!(double_rule, Relation::from("B is between E and D").into())
+    }
+
+    #[test]
+    fn dist_instantiation() {
+        let between_rule: Equation = Relation::from("B is +17,-161 from A").into();
+        assert_eq!(
+            between_rule,
+            Equation {
+                terms: vec![
+                    Term {
+                        variable: "A".into(),
+                        coefficient: 0.5
+                    },
+                    Term {
+                        variable: "B".into(),
+                        coefficient: 0.5
+                    }
+                ],
+                rhs: Coord { x: 17, y: -161 }
+            }
+        );
     }
 }
