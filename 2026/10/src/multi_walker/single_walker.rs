@@ -46,6 +46,10 @@ impl<'a> SingleWalker<'a> {
         self.visited.contains(&self.position)
     }
 
+    pub fn is_sheltered(&self) -> bool {
+        self.lake.is_shelter(self.position)
+    }
+
     pub fn backtrack(&mut self, backtrack_amount: usize) {
         debug_assert!(backtrack_amount > 0);
         self.visited

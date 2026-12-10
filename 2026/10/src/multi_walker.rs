@@ -7,10 +7,18 @@ use crate::{
 };
 use single_walker::SingleWalker;
 
+#[derive(Clone, Debug)]
 pub struct MultiWalker<'a> {
     lake: &'a CrystalLake,
     walkers: Vec<SingleWalker<'a>>,
+    children: Vec<MultiWalker<'a>>,
     steps: u64,
+}
+
+pub enum MultiWalkResult {
+    Stuck,
+    Walked,
+    Finished,
 }
 
 impl<'a> From<&'a CrystalLake> for MultiWalker<'a> {
@@ -22,6 +30,7 @@ impl<'a> From<&'a CrystalLake> for MultiWalker<'a> {
         Self {
             lake: value,
             walkers: single_walkers,
+            children: vec![],
             steps: 0,
         }
     }
@@ -42,7 +51,7 @@ impl MultiWalker<'_> {
         possible_dirs
     }
 
-    fn move_all(&mut self, dir: &Direction) -> bool {
+    fn move_all(&mut self, dir: &Direction) -> MultiWalkResult {
         let mut at_least_one_on_walked_tile = false;
         let mut none_on_previously_visited_tile = true;
         for walker in self.walkers.iter_mut() {
@@ -50,6 +59,63 @@ impl MultiWalker<'_> {
             at_least_one_on_walked_tile |= walker.is_on_walked_tile();
             none_on_previously_visited_tile &= !walker.is_on_previously_visited_tile();
         }
-        at_least_one_on_walked_tile && none_on_previously_visited_tile
+        let is_valid_move = at_least_one_on_walked_tile && none_on_previously_visited_tile;
+        if !is_valid_move {
+            return MultiWalkResult::Stuck;
+        }
+        if self.walkers.iter().all(SingleWalker::is_sheltered) {
+            return MultiWalkResult::Finished;
+        }
+        MultiWalkResult::Walked
+    }
+
+    fn progress(&mut self) -> MultiWalkResult {
+        if self.children.is_empty() {
+            let availble_dirs = self.get_availible_dirs();
+            return match availble_dirs.len() {
+                0 => MultiWalkResult::Stuck,
+                1 => {
+                    let next_dir = availble_dirs[0];
+                    self.move_all(&next_dir)
+                }
+                _ => {
+                    for dir in availble_dirs {
+                        let mut new_child = self.clone();
+                        match new_child.move_all(&dir) {
+                            MultiWalkResult::Stuck => {}
+                            MultiWalkResult::Walked => self.children.push(new_child),
+                            MultiWalkResult::Finished => {
+                                return MultiWalkResult::Finished;
+                            }
+                        }
+                    }
+                    if self.children.is_empty() {
+                        MultiWalkResult::Stuck
+                    } else {
+                        MultiWalkResult::Walked
+                    }
+                }
+            };
+        }
+        let mut stuck_children_indicies = Vec::new();
+        for (idx, child) in self.children.iter_mut().enumerate() {
+            match child.progress() {
+                MultiWalkResult::Stuck => {
+                    stuck_children_indicies.push(idx);
+                }
+                MultiWalkResult::Walked => {}
+                MultiWalkResult::Finished => {
+                    return MultiWalkResult::Finished;
+                }
+            }
+        }
+        for idx in stuck_children_indicies.into_iter().rev() {
+            self.children.remove(idx);
+        }
+        if self.children.is_empty() {
+            MultiWalkResult::Stuck
+        } else {
+            MultiWalkResult::Walked
+        }
     }
 }
