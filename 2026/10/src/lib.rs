@@ -1,10 +1,15 @@
 mod coord;
 mod crystal_lake;
 mod direction;
+pub mod file_parser;
 mod multi_walker;
 mod walker;
 
-pub mod file_parser;
+use std::cell::RefCell;
+use std::rc::Rc;
+
+use rustc_hash::FxHashSet;
+
 use crate::coord::Coord;
 use crate::multi_walker::{MultiWalkResult, MultiWalker};
 use crate::{
@@ -57,7 +62,8 @@ pub fn solve_pt2(input_file: &str) -> u64 {
             lakes[i].record_walked_tiles(&walked_tile_per_section);
         }
     }
-    let mut multi_lake_walker = MultiWalker::from(&lakes[2]);
+    let seen_positions = Rc::new(RefCell::new(FxHashSet::default()));
+    let mut multi_lake_walker = MultiWalker::new(&lakes[2], seen_positions);
     // dbg!(&lakes[1]);
     for _ in 0..40 {
         multi_lake_walker.progress();

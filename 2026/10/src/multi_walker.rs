@@ -1,5 +1,8 @@
 mod single_walker;
 
+use std::cell::RefCell;
+use std::rc::Rc;
+
 use crate::{
     coord::Coord,
     crystal_lake::CrystalLake,
@@ -12,7 +15,7 @@ use single_walker::SingleWalker;
 pub struct MultiWalker<'a> {
     lake: &'a CrystalLake,
     pub walkers: Vec<SingleWalker<'a>>,
-    seen_walker_positions: FxHashSet<Vec<Coord>>,
+    seen_walker_positions: Rc<RefCell<FxHashSet<Vec<Coord>>>>,
     children: Vec<MultiWalker<'a>>,
     pub steps: u64,
 }
@@ -66,23 +69,21 @@ pub enum MultiWalkResult {
     Finished,
 }
 
-impl<'a> From<&'a CrystalLake> for MultiWalker<'a> {
-    fn from(value: &'a CrystalLake) -> Self {
+impl<'a> MultiWalker<'a> {
+    pub fn new(lake: &'a CrystalLake, seen_positions: Rc<RefCell<FxHashSet<Vec<Coord>>>>) -> Self {
         let mut single_walkers = Vec::new();
-        for (_, path) in &value.robots {
-            single_walkers.push(SingleWalker::new(value, path.as_ref().unwrap().to_owned()));
+        for (_, path) in &lake.robots {
+            single_walkers.push(SingleWalker::new(lake, path.as_ref().unwrap().to_owned()));
         }
         Self {
-            lake: value,
+            lake,
             walkers: single_walkers,
             children: vec![],
-            seen_walker_positions: FxHashSet::default(),
+            seen_walker_positions: seen_positions,
             steps: 0,
         }
     }
-}
 
-impl MultiWalker<'_> {
     fn get_availible_dirs(&self) -> Vec<Direction> {
         let mut dirs_for_walkers: Vec<Direction> = Vec::new();
         for walker in &self.walkers {
@@ -113,7 +114,11 @@ impl MultiWalker<'_> {
         for walker in &self.walkers {
             current_walker_positions.push(walker.position);
         }
-        if !self.seen_walker_positions.insert(current_walker_positions) {
+        if !self
+            .seen_walker_positions
+            .borrow_mut()
+            .insert(current_walker_positions)
+        {
             return MultiWalkResult::Stuck;
         }
         MultiWalkResult::Walked
