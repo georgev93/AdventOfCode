@@ -57,3 +57,51 @@ impl<'a> SingleWalker<'a> {
         self.position = self.visited.pop().unwrap();
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    use crate::{
+        file_parser::{FileParser, str_split_at_blank_lines},
+        multi_walker::MultiWalker,
+    };
+
+    const TEST_LAKE: &str = r"
+###################
+#@#...#@....#@....#
+#.#.#.#.###.#.#####
+#...#.#.#.#.#.#...#
+#.#####.#.#.#.#.#.#
+#....S#...#S#...#S#
+###################
+        "
+    .trim_ascii();
+
+    #[test]
+    fn walking() {
+        let lake1 = CrystalLake::from(TEST_LAKE);
+        let mut walker = SingleWalker::new(&lake1, Coord { x: 1, y: 1 });
+        walker.walk(&Direction::North);
+        assert_eq!(walker.position, Coord { x: 1, y: 1 });
+        walker.walk(&Direction::East);
+        assert_eq!(walker.position, Coord { x: 1, y: 1 });
+        walker.walk(&Direction::South);
+        assert_eq!(walker.position, Coord { x: 1, y: 2 });
+        walker.walk(&Direction::West);
+        assert_eq!(walker.position, Coord { x: 1, y: 2 });
+    }
+
+    #[test]
+    fn get_avail_directions() {
+        let lake1 = CrystalLake::from(TEST_LAKE);
+        let mut walker = SingleWalker::new(&lake1, Coord { x: 1, y: 1 });
+        assert!(!walker.has_already_walked(Coord { x: 1, y: 1 }));
+        assert!(!walker.has_already_walked(Coord { x: 1, y: 2 }));
+        walker.walk(&Direction::South);
+        assert!(walker.has_already_walked(Coord { x: 1, y: 1 }));
+        assert!(!walker.has_already_walked(Coord { x: 1, y: 2 }));
+        walker.walk(&Direction::East);
+        assert!(!walker.has_already_walked(Coord { x: 1, y: 2 }));
+    }
+}

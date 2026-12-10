@@ -4,7 +4,7 @@ use crate::{
     walker::Walker,
 };
 
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct CrystalLake {
     grid: Vec<Vec<char>>,
     pub robots: Vec<Coord>,
@@ -12,6 +12,25 @@ pub struct CrystalLake {
     walked_grid: Vec<Vec<bool>>,
     grid_width: usize,
     grid_height: usize,
+}
+
+impl std::fmt::Debug for CrystalLake {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        writeln!(f, "{} x {} grid", self.grid_width, self.grid_height)?;
+        let mut grid_to_print = self.grid.clone();
+        for (y, row) in self.walked_grid.iter().enumerate() {
+            for (x, is_walked) in row.iter().enumerate() {
+                if *is_walked {
+                    grid_to_print[y][x] = 'x';
+                }
+            }
+        }
+        for line in grid_to_print {
+            let line_as_string: String = line.iter().collect();
+            writeln!(f, "{}", line_as_string)?;
+        }
+        Ok(())
+    }
 }
 
 impl<T: AsRef<str>> From<T> for CrystalLake {

@@ -46,7 +46,7 @@ pub fn solve_pt2(input_file: &str) -> u64 {
             loop {
                 if walker.walk() == WalkResult::AtShelter {
                     lake_score[lake_num] += walker.distance_traveled as u64;
-                    walked_tiles_per_lake[lake_num] = walker.visited.clone();
+                    walked_tiles_per_lake[lake_num].extend(&walker.visited);
                     break;
                 }
             }
@@ -55,13 +55,20 @@ pub fn solve_pt2(input_file: &str) -> u64 {
     for (i, walked_tiles) in walked_tiles_per_lake.into_iter().enumerate() {
         lakes[i].record_walked_tiles(&walked_tiles);
     }
-    for lake in lakes {
-        let mut multi_walker = MultiWalker::from(&lake);
-        for _ in 0..10 {
-            multi_walker.progress();
-            dbg!(&multi_walker);
-        }
+    // for lake in lakes {
+    //     let mut multi_walker = MultiWalker::from(&lake);
+    //     for _ in 0..2 {
+    //         multi_walker.progress();
+    //         dbg!(&multi_walker);
+    //     }
+    // }
+    let mut multi_lake_walker = MultiWalker::from(&lakes[0]);
+    // while multi_lake_walker.progress() != MultiWalkResult::Finished {}
+    for _ in 0..30 {
+        multi_lake_walker.progress();
     }
+    // dbg!(&multi_lake_walker);
+    // multi_lake_walker.steps
     1
 }
 

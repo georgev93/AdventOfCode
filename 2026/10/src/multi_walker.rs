@@ -7,13 +7,23 @@ use crate::{
 };
 use single_walker::SingleWalker;
 
-#[derive(Clone, Debug)]
+#[derive(Clone)]
 pub struct MultiWalker<'a> {
     lake: &'a CrystalLake,
-    walkers: Vec<SingleWalker<'a>>,
+    pub walkers: Vec<SingleWalker<'a>>,
     children: Vec<MultiWalker<'a>>,
     pub steps: u64,
 }
+
+// impl std::fmt::Debug for MultiWalker<'_> {
+//     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+//         writeln!(f, "{} x {} grid", self.size, self.size)?;
+//         for line in &self.map {
+//             let line_as_string: String = line.iter().collect();
+//             writeln!(f, "{}", line_as_string)?;
+//         }
+//     }
+// }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum MultiWalkResult {
