@@ -51,7 +51,7 @@ pub fn solve_pt2(input_file: &str) -> u64 {
         }
     }
     for (i, walked_tiles) in walked_tiles_per_lake.into_iter().enumerate() {
-        lakes[i].walked_tiles = walked_tiles;
+        lakes[i].record_walked_tiles(&walked_tiles);
     }
     0
 }

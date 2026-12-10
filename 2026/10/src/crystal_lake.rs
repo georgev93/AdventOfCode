@@ -5,7 +5,7 @@ pub struct CrystalLake {
     grid: Vec<Vec<char>>,
     robots: Vec<Coord>,
     shelters: Vec<Coord>,
-    pub walked_tiles: Vec<Coord>,
+    walked_grid: Vec<Vec<bool>>,
     grid_width: usize,
     grid_height: usize,
 }
@@ -34,7 +34,7 @@ impl<T: AsRef<str>> From<T> for CrystalLake {
             grid,
             robots,
             shelters,
-            walked_tiles: vec![],
+            walked_grid: Vec::new(),
             grid_width,
             grid_height,
         }
@@ -62,6 +62,12 @@ impl CrystalLake {
 
     pub fn get_walkers(&self) -> Vec<Walker<'_>> {
         self.robots.iter().map(|&c| Walker::new(self, c)).collect()
+    }
+
+    pub fn record_walked_tiles(&mut self, walked_coords: &[Coord]) {
+        for coord in walked_coords {
+            self.walked_grid[coord.y][coord.x] = true;
+        }
     }
 
     #[allow(clippy::if_same_then_else)]
