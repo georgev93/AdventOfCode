@@ -114,7 +114,7 @@ impl<'a> MultiWalker<'a> {
         self.steps += 1;
         if self.walkers.iter().all(SingleWalker::is_sheltered) {
             self.moves.push(dir.to_owned());
-            self.print_moves();
+            // self.print_moves();
             return MultiWalkResult::Finished;
         }
         // if !any_progress_was_made {

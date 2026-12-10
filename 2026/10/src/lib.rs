@@ -62,19 +62,16 @@ pub fn solve_pt2(input_file: &str) -> u64 {
             lakes[i].record_walked_tiles(&walked_tile_per_section);
         }
     }
-    let seen_positions = Rc::new(RefCell::new(FxHashSet::default()));
-    let mut multi_lake_walker = MultiWalker::new(&lakes[2], seen_positions);
-    while multi_lake_walker.progress() != MultiWalkResult::Finished {}
-    let res = multi_lake_walker.steps;
-    println!("{}", res);
-    // for _ in 0..40 {
-    //     multi_lake_walker.progress();
-    // }
-    // multi_lake_walker.print_moves();
-    // println!("{}", multi_lake_walker);
-    // dbg!(multi_lake_walker.get_num_of_children());
-    // dbg!(multi_lake_walker.steps);
-    1
+    let mut results: Vec<u64> = vec![];
+    for lake in &lakes {
+        let seen_positions = Rc::new(RefCell::new(FxHashSet::default()));
+        let mut multi_walker = MultiWalker::new(lake, seen_positions);
+        while multi_walker.progress() != MultiWalkResult::Finished {}
+        println!("{}", multi_walker.steps);
+        results.push(multi_walker.steps);
+    }
+    dbg!(&results);
+    results.iter().product()
 }
 
 pub fn solve(input_file: &str) -> (u64, u64) {
@@ -86,7 +83,7 @@ mod tests {
     use super::*;
 
     const EXAMPLE_PT1: u64 = 48384;
-    const EXAMPLE_PT2: u64 = 0;
+    const EXAMPLE_PT2: u64 = 11424;
     const ACTUAL_PT1: u64 = 56958648320;
     const ACTUAL_PT2: u64 = 0;
 
