@@ -97,6 +97,17 @@ impl MultiWalker<'_> {
         self.walkers = child.walkers;
     }
 
+    pub fn get_num_of_children(&self) -> u64 {
+        if self.children.is_empty() {
+            return 1;
+        }
+        let mut ret_val = 0;
+        for child in &self.children {
+            ret_val += child.get_num_of_children();
+        }
+        ret_val
+    }
+
     fn absorb_other(&mut self, other: Self) {
         self.children.clear();
         self.steps = other.steps;
@@ -124,6 +135,7 @@ impl MultiWalker<'_> {
                             }
                             MultiWalkResult::Finished => {
                                 self.absorb_other(new_child);
+                                dbg!("Finished");
                                 return MultiWalkResult::Finished;
                             }
                         }

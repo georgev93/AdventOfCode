@@ -44,6 +44,7 @@ impl<'a> SingleWalker<'a> {
     }
 
     pub fn walk(&mut self, dir: &Direction) {
+        self.visited.push(self.position);
         let Some(new_coord) = self
             .lake
             .get_coord_from_direction(self.position, dir.to_owned())
@@ -53,7 +54,6 @@ impl<'a> SingleWalker<'a> {
         if !self.lake.is_walkable_tile(new_coord) {
             return;
         }
-        self.visited.push(self.position);
         self.position = new_coord;
     }
 

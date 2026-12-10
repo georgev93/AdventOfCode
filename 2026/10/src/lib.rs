@@ -65,11 +65,13 @@ pub fn solve_pt2(input_file: &str) -> u64 {
     let mut multi_lake_walker = MultiWalker::from(&lakes[0]);
     dbg!(&lakes[0]);
     // while multi_lake_walker.progress() != MultiWalkResult::Finished {}
-    for _ in 0..20 {
+    for _ in 0..12 {
         multi_lake_walker.progress();
         // dbg!("New iteration");
         // dbg!(&multi_lake_walker);
     }
+    dbg!(&multi_lake_walker);
+    dbg!(multi_lake_walker.get_num_of_children());
     // dbg!(&multi_lake_walker);
     // dbg!(multi_lake_walker.steps);
     1
