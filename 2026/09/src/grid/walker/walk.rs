@@ -17,6 +17,19 @@ impl Walker<'_> {
         false
     }
 
+    fn directions_that_would_work(&self, dirs: &[Direction]) -> Vec<Direction> {
+        let mut possible_coords_with_dir: Vec<(Coord, Direction)> = Vec::new();
+        for &dir in dirs {
+            if let Some(coord) = self.pos.checked_direction(dir, self.grid.size) {
+                possible_coords_with_dir.push((coord, dir));
+            }
+        }
+        possible_coords_with_dir.iter().filter_map(|(c, d)| {
+            let viable_dirs = Direction::options(c);
+        })
+        vec![]
+    }
+
     // fn blocked_itself(&self, coord: Coord) -> bool {
     //     use Direction::*;
     //     let directions = vec![North, East, South, West]
