@@ -87,15 +87,6 @@ impl<'a> MultiWalker<'a> {
     }
 
     fn get_availible_dirs(&self) -> Vec<Direction> {
-        // let mut dirs_for_walkers: Vec<Direction> = Vec::new();
-        // for walker in &self.walkers {
-        //     if let Some(progress_direction) = walker.get_progress_direction() {
-        //         dirs_for_walkers.push(progress_direction);
-        //     }
-        // }
-        // dirs_for_walkers.sort();
-        // dirs_for_walkers.dedup();
-        // dirs_for_walkers
         vec![
             Direction::North,
             Direction::East,
@@ -105,21 +96,18 @@ impl<'a> MultiWalker<'a> {
     }
 
     fn move_all(&mut self, dir: &Direction) -> MultiWalkResult {
-        let mut any_progress_was_made = false;
-        // let mut any_new_tiles = false;
         for walker in self.walkers.iter_mut() {
-            any_progress_was_made |= walker.walk(dir);
-            // any_new_tiles |= walker.is_on_new_tile();
+            walker.walk(dir);
         }
         self.steps += 1;
+        if self.steps > 1400 {
+            self.print_moves();
+            panic!("TOO MANY STEPS");
+        }
         if self.walkers.iter().all(SingleWalker::is_sheltered) {
             self.moves.push(dir.to_owned());
-            // self.print_moves();
             return MultiWalkResult::Finished;
         }
-        // if !any_progress_was_made {
-        //     return MultiWalkResult::Stuck;
-        // }
         let mut current_walker_positions = Vec::new();
         for walker in &self.walkers {
             current_walker_positions.push(walker.position);
