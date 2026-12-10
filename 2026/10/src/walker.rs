@@ -39,32 +39,37 @@ impl<'a> Walker<'a> {
         }
     }
 
+    pub fn absorb_child(&mut self, child_idx: usize) {
+        let child = self.child_walkers.remove(child_idx);
+        self.child_walkers.clear();
+        self.pos = child.pos;
+        self.distance_traveled = child.distance_traveled;
+        let child_visited = &child.visited[self.visited.len()..];
+        self.visited.extend_from_slice(child_visited);
+    }
+
     pub fn walk(&mut self) -> WalkResult {
         if !self.child_walkers.is_empty() {
             let mut stuck_children_indicies = vec![];
-            let mut successful_walker_idx = None;
             'child: for (i, child_walker) in self.child_walkers.iter_mut().enumerate() {
                 match child_walker.walk() {
                     WalkResult::AtShelter => {
-                        successful_walker_idx = Some(i);
-                        break 'child;
+                        self.absorb_child(i);
+                        return WalkResult::AtShelter;
                     }
                     WalkResult::Walked | WalkResult::Split => {}
                     WalkResult::Stuck => stuck_children_indicies.push(i),
                 }
             }
-            if let Some(idx) = successful_walker_idx {
-                let successful_walker = self.child_walkers.remove(idx);
-                self.child_walkers = vec![successful_walker];
-                return WalkResult::AtShelter;
-            }
             for stuck_child_idx in stuck_children_indicies.into_iter().rev() {
                 self.child_walkers.remove(stuck_child_idx);
             }
-            if self.child_walkers.is_empty() {
-                return WalkResult::Stuck;
-            } else {
-                return WalkResult::Walked;
+            match self.child_walkers.len() {
+                1 => {
+                    self.absorb_child(0);
+                }
+                0 => return WalkResult::Stuck,
+                _ => return WalkResult::Walked,
             }
         }
         if self.lake.is_shelter(self.pos) {
