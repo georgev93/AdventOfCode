@@ -1,6 +1,7 @@
 mod coord;
 mod crystal_lake;
 mod direction;
+mod multi_walker;
 mod walker;
 
 pub mod file_parser;
@@ -38,7 +39,7 @@ pub fn solve_pt2(input_file: &str) -> u64 {
         .collect::<Vec<_>>();
 
     let mut lake_score = vec![0u64; lakes.len()];
-    let mut walked_tiles_per_lake: Vec<Vec<Coord>> = vec![vec![]; lakes.len()];
+    let mut walked_tiles_per_lake: Vec<Vec<Coord>> = vec![Vec::new(); lakes.len()];
     for (lake_num, lake) in lakes.iter_mut().enumerate() {
         for walker in lake.get_walkers().iter_mut() {
             loop {
@@ -81,7 +82,7 @@ mod tests {
     fn example_pts() {
         let my_file = FileParser::new("data/example.txt");
         assert_eq!(solve_pt1(my_file.get_str()), EXAMPLE_PT1);
-        // assert_eq!(solve_pt2(my_file.get_str()), EXAMPLE_PT2);
+        assert_eq!(solve_pt2(my_file.get_str()), EXAMPLE_PT2);
     }
 
     // #[test]

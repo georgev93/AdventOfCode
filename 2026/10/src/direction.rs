@@ -1,6 +1,13 @@
 use std::ops::Neg;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub const WALK_DIRS: [Direction; 4] = [
+    Direction::North,
+    Direction::East,
+    Direction::South,
+    Direction::West,
+];
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Direction {
     North,
     NorthEast,

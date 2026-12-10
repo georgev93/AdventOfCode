@@ -1,9 +1,13 @@
-use crate::{coord::Coord, direction::Direction, walker::Walker};
+use crate::{
+    coord::Coord,
+    direction::{Direction, WALK_DIRS},
+    walker::Walker,
+};
 
 #[derive(Debug, Clone)]
 pub struct CrystalLake {
     grid: Vec<Vec<char>>,
-    robots: Vec<Coord>,
+    pub robots: Vec<Coord>,
     shelters: Vec<Coord>,
     walked_grid: Vec<Vec<bool>>,
     grid_width: usize,
@@ -34,7 +38,7 @@ impl<T: AsRef<str>> From<T> for CrystalLake {
             grid,
             robots,
             shelters,
-            walked_grid: Vec::new(),
+            walked_grid: vec![vec![false; grid_width]; grid_height],
             grid_width,
             grid_height,
         }
@@ -44,15 +48,21 @@ impl<T: AsRef<str>> From<T> for CrystalLake {
 impl CrystalLake {
     pub fn available_directions_at(&self, c: Coord) -> Vec<Direction> {
         let mut directions = Vec::new();
-        let possible_directions = [
-            Direction::North,
-            Direction::East,
-            Direction::South,
-            Direction::West,
-        ];
-        for direction in possible_directions {
+        for direction in WALK_DIRS {
             if let Some(possible_coord) = self.get_coord_from_direction(c, direction)
                 && self.is_walkable_tile(possible_coord)
+            {
+                directions.push(direction);
+            }
+        }
+        directions
+    }
+
+    pub fn available_walked_directions_at(&self, c: Coord) -> Vec<Direction> {
+        let mut directions = Vec::new();
+        for direction in WALK_DIRS {
+            if let Some(possible_coord) = self.get_coord_from_direction(c, direction)
+                && self.walked_grid[possible_coord.y][possible_coord.x]
             {
                 directions.push(direction);
             }
