@@ -64,13 +64,16 @@ pub fn solve_pt2(input_file: &str) -> u64 {
     }
     let seen_positions = Rc::new(RefCell::new(FxHashSet::default()));
     let mut multi_lake_walker = MultiWalker::new(&lakes[2], seen_positions);
-    // dbg!(&lakes[1]);
-    for _ in 0..40 {
-        multi_lake_walker.progress();
-    }
+    while multi_lake_walker.progress() != MultiWalkResult::Finished {}
+    let res = multi_lake_walker.steps;
+    println!("{}", res);
+    // for _ in 0..40 {
+    //     multi_lake_walker.progress();
+    // }
+    // multi_lake_walker.print_moves();
     // println!("{}", multi_lake_walker);
-    dbg!(multi_lake_walker.get_num_of_children());
-    dbg!(multi_lake_walker.steps);
+    // dbg!(multi_lake_walker.get_num_of_children());
+    // dbg!(multi_lake_walker.steps);
     1
 }
 

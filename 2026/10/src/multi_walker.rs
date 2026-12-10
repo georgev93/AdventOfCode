@@ -17,6 +17,7 @@ pub struct MultiWalker<'a> {
     pub walkers: Vec<SingleWalker<'a>>,
     seen_walker_positions: Rc<RefCell<FxHashSet<Vec<Coord>>>>,
     children: Vec<MultiWalker<'a>>,
+    pub moves: Vec<Direction>,
     pub steps: u64,
 }
 
@@ -80,20 +81,27 @@ impl<'a> MultiWalker<'a> {
             walkers: single_walkers,
             children: vec![],
             seen_walker_positions: seen_positions,
+            moves: Vec::new(),
             steps: 0,
         }
     }
 
     fn get_availible_dirs(&self) -> Vec<Direction> {
-        let mut dirs_for_walkers: Vec<Direction> = Vec::new();
-        for walker in &self.walkers {
-            if let Some(progress_direction) = walker.get_progress_direction() {
-                dirs_for_walkers.push(progress_direction);
-            }
-        }
-        dirs_for_walkers.sort();
-        dirs_for_walkers.dedup();
-        dirs_for_walkers
+        // let mut dirs_for_walkers: Vec<Direction> = Vec::new();
+        // for walker in &self.walkers {
+        //     if let Some(progress_direction) = walker.get_progress_direction() {
+        //         dirs_for_walkers.push(progress_direction);
+        //     }
+        // }
+        // dirs_for_walkers.sort();
+        // dirs_for_walkers.dedup();
+        // dirs_for_walkers
+        vec![
+            Direction::North,
+            Direction::East,
+            Direction::South,
+            Direction::West,
+        ]
     }
 
     fn move_all(&mut self, dir: &Direction) -> MultiWalkResult {
@@ -105,11 +113,13 @@ impl<'a> MultiWalker<'a> {
         }
         self.steps += 1;
         if self.walkers.iter().all(SingleWalker::is_sheltered) {
+            self.moves.push(dir.to_owned());
+            self.print_moves();
             return MultiWalkResult::Finished;
         }
-        if !any_progress_was_made {
-            return MultiWalkResult::Stuck;
-        }
+        // if !any_progress_was_made {
+        //     return MultiWalkResult::Stuck;
+        // }
         let mut current_walker_positions = Vec::new();
         for walker in &self.walkers {
             current_walker_positions.push(walker.position);
@@ -121,7 +131,28 @@ impl<'a> MultiWalker<'a> {
         {
             return MultiWalkResult::Stuck;
         }
+        self.moves.push(dir.to_owned());
         MultiWalkResult::Walked
+    }
+
+    pub fn print_moves(&self) {
+        if !self.children.is_empty() {
+            for child in &self.children {
+                child.print_moves();
+            }
+            return;
+        }
+        let mut move_str: String = String::new();
+        for dir in &self.moves {
+            move_str += match dir {
+                Direction::North => "U",
+                Direction::East => "R",
+                Direction::South => "D",
+                Direction::West => "L",
+                _ => panic!("How"),
+            };
+        }
+        println!("{}", move_str);
     }
 
     fn absorb_child(&mut self, child_index: usize) {
@@ -129,6 +160,7 @@ impl<'a> MultiWalker<'a> {
         self.children.clear();
         self.steps = child.steps;
         self.walkers = child.walkers;
+        self.moves = child.moves;
         self.seen_walker_positions = child.seen_walker_positions;
     }
 
@@ -189,6 +221,7 @@ impl<'a> MultiWalker<'a> {
                 MultiWalkResult::Walked => {}
                 MultiWalkResult::Finished => {
                     self.absorb_child(idx);
+                    // self.print_moves();
                     return MultiWalkResult::Finished;
                 }
             }
