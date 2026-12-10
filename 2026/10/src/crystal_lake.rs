@@ -5,6 +5,7 @@ pub struct CrystalLake {
     grid: Vec<Vec<char>>,
     robots: Vec<Coord>,
     shelters: Vec<Coord>,
+    pub walked_tiles: Vec<Coord>,
     grid_width: usize,
     grid_height: usize,
 }
@@ -33,6 +34,7 @@ impl<T: AsRef<str>> From<T> for CrystalLake {
             grid,
             robots,
             shelters,
+            walked_tiles: vec![],
             grid_width,
             grid_height,
         }

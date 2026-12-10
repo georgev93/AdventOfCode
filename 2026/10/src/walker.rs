@@ -15,7 +15,7 @@ pub struct Walker<'a> {
     lake: &'a CrystalLake,
     pos: Coord,
     pub distance_traveled: usize,
-    visited: Vec<Coord>,
+    pub visited: Vec<Coord>,
     child_walkers: Vec<Walker<'a>>,
 }
 
@@ -27,15 +27,6 @@ impl<'a> Walker<'a> {
             distance_traveled: 0,
             visited: vec![pos],
             child_walkers: vec![],
-        }
-    }
-
-    pub fn get_dist(&self) -> usize {
-        debug_assert!(self.child_walkers.len() <= 1);
-        if self.child_walkers.is_empty() {
-            self.distance_traveled
-        } else {
-            self.child_walkers[0].get_dist()
         }
     }
 
@@ -51,7 +42,7 @@ impl<'a> Walker<'a> {
     pub fn walk(&mut self) -> WalkResult {
         if !self.child_walkers.is_empty() {
             let mut stuck_children_indicies = vec![];
-            'child: for (i, child_walker) in self.child_walkers.iter_mut().enumerate() {
+            for (i, child_walker) in self.child_walkers.iter_mut().enumerate() {
                 match child_walker.walk() {
                     WalkResult::AtShelter => {
                         self.absorb_child(i);

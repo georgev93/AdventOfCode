@@ -4,6 +4,7 @@ mod direction;
 mod walker;
 
 pub mod file_parser;
+use crate::coord::Coord;
 use crate::{
     file_parser::{FileParser, str_split_at_blank_lines},
     walker::WalkResult,
@@ -21,8 +22,7 @@ pub fn solve_pt1(input_file: &str) -> u64 {
         for walker in lake.get_walkers().iter_mut() {
             loop {
                 if walker.walk() == WalkResult::AtShelter {
-                    lake_score[lake_num] += walker.get_dist() as u64;
-                    // dbg!(walker.get_dist());
+                    lake_score[lake_num] += walker.distance_traveled as u64;
                     break;
                 }
             }
@@ -32,6 +32,27 @@ pub fn solve_pt1(input_file: &str) -> u64 {
 }
 
 pub fn solve_pt2(input_file: &str) -> u64 {
+    let mut lakes = str_split_at_blank_lines(input_file)
+        .into_iter()
+        .map(CrystalLake::from)
+        .collect::<Vec<_>>();
+
+    let mut lake_score = vec![0u64; lakes.len()];
+    let mut walked_tiles_per_lake: Vec<Vec<Coord>> = vec![vec![]; lakes.len()];
+    for (lake_num, lake) in lakes.iter_mut().enumerate() {
+        for walker in lake.get_walkers().iter_mut() {
+            loop {
+                if walker.walk() == WalkResult::AtShelter {
+                    lake_score[lake_num] += walker.distance_traveled as u64;
+                    walked_tiles_per_lake[lake_num] = walker.visited.clone();
+                    break;
+                }
+            }
+        }
+    }
+    for (i, walked_tiles) in walked_tiles_per_lake.into_iter().enumerate() {
+        lakes[i].walked_tiles = walked_tiles;
+    }
     0
 }
 
