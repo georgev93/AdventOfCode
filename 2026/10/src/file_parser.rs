@@ -81,3 +81,16 @@ pub fn str_to_u32(input: impl AsRef<[u8]>) -> u32 {
     }
     n
 }
+
+#[inline(always)]
+pub fn str_split_at_blank_lines(input: &str) -> Vec<&str> {
+    input
+        .split("\n\n")
+        .filter(|group| !group.is_empty())
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+}

@@ -1,5 +1,6 @@
-use crate::{coord::Coord, direction::Direction};
+use crate::{coord::Coord, direction::Direction, walker::Walker};
 
+#[derive(Debug, Clone)]
 pub struct CrystalLake {
     grid: Vec<Vec<char>>,
     robots: Vec<Coord>,
@@ -14,7 +15,7 @@ impl<T: AsRef<str>> From<T> for CrystalLake {
         let mut robots = Vec::new();
         let mut shelters = Vec::new();
         let value = value.as_ref();
-        for (y, row) in value.lines().into_iter().enumerate() {
+        for (y, row) in value.lines().enumerate() {
             let row_as_chars = row.chars().collect::<Vec<char>>();
             for (x, c) in row_as_chars.iter().enumerate() {
                 if c == &'@' {
@@ -57,6 +58,11 @@ impl CrystalLake {
         directions
     }
 
+    pub fn get_walkers(&self) -> Vec<Walker<'_>> {
+        self.robots.iter().map(|&c| Walker::new(self, c)).collect()
+    }
+
+    #[allow(clippy::if_same_then_else)]
     pub fn get_coord_from_direction(&self, c: Coord, d: Direction) -> Option<Coord> {
         use Direction::*;
         if c.x == 0 && (d == West || d == SouthWest || d == NorthWest) {
@@ -81,9 +87,6 @@ impl CrystalLake {
     }
 
     pub fn is_shelter(&self, c: Coord) -> bool {
-        match self.grid[c.y][c.x] {
-            'S' => true,
-            _ => false,
-        }
+        matches!(self.grid[c.y][c.x], 'S')
     }
 }

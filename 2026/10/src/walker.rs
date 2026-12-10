@@ -10,10 +10,11 @@ pub enum WalkResult {
     AtShelter,
 }
 
+#[derive(Debug)]
 pub struct Walker<'a> {
     lake: &'a CrystalLake,
     pos: Coord,
-    distance_traveled: usize,
+    pub distance_traveled: usize,
     visited: Vec<Coord>,
     child_walkers: Vec<Walker<'a>>,
 }
@@ -26,6 +27,15 @@ impl<'a> Walker<'a> {
             distance_traveled: 0,
             visited: vec![pos],
             child_walkers: vec![],
+        }
+    }
+
+    pub fn get_dist(&self) -> usize {
+        debug_assert!(self.child_walkers.len() <= 1);
+        if self.child_walkers.is_empty() {
+            self.distance_traveled
+        } else {
+            self.child_walkers[0].get_dist()
         }
     }
 
