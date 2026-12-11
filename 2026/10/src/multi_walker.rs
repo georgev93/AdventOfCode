@@ -17,7 +17,6 @@ pub struct MultiWalker<'a> {
     pub walkers: Vec<SingleWalker<'a>>,
     seen_walker_positions: Rc<RefCell<FxHashSet<Vec<Coord>>>>,
     children: Vec<MultiWalker<'a>>,
-    pub moves: Vec<Direction>,
     pub steps: u64,
 }
 
@@ -81,7 +80,6 @@ impl<'a> MultiWalker<'a> {
             walkers: single_walkers,
             children: vec![],
             seen_walker_positions: seen_positions,
-            moves: Vec::new(),
             steps: 0,
         }
     }
@@ -100,12 +98,11 @@ impl<'a> MultiWalker<'a> {
             walker.walk(dir);
         }
         self.steps += 1;
-        if self.steps > 1400 {
-            self.print_moves();
-            panic!("TOO MANY STEPS");
-        }
+        // if self.steps > 1400 {
+        //     self.print_moves();
+        //     panic!("TOO MANY STEPS");
+        // }
         if self.walkers.iter().all(SingleWalker::is_sheltered) {
-            self.moves.push(dir.to_owned());
             return MultiWalkResult::Finished;
         }
         let mut current_walker_positions = Vec::new();
@@ -119,36 +116,34 @@ impl<'a> MultiWalker<'a> {
         {
             return MultiWalkResult::Stuck;
         }
-        self.moves.push(dir.to_owned());
         MultiWalkResult::Walked
     }
 
-    pub fn print_moves(&self) {
-        if !self.children.is_empty() {
-            for child in &self.children {
-                child.print_moves();
-            }
-            return;
-        }
-        let mut move_str: String = String::new();
-        for dir in &self.moves {
-            move_str += match dir {
-                Direction::North => "U",
-                Direction::East => "R",
-                Direction::South => "D",
-                Direction::West => "L",
-                _ => panic!("How"),
-            };
-        }
-        println!("{}", move_str);
-    }
+    // pub fn print_moves(&self) {
+    //     if !self.children.is_empty() {
+    //         for child in &self.children {
+    //             child.print_moves();
+    //         }
+    //         return;
+    //     }
+    //     let mut move_str: String = String::new();
+    //     for dir in &self.moves {
+    //         move_str += match dir {
+    //             Direction::North => "U",
+    //             Direction::East => "R",
+    //             Direction::South => "D",
+    //             Direction::West => "L",
+    //             _ => panic!("How"),
+    //         };
+    //     }
+    //     println!("{}", move_str);
+    // }
 
     fn absorb_child(&mut self, child_index: usize) {
         let child = self.children.remove(child_index);
         self.children.clear();
         self.steps = child.steps;
         self.walkers = child.walkers;
-        self.moves = child.moves;
         self.seen_walker_positions = child.seen_walker_positions;
     }
 

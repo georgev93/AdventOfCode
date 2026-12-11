@@ -63,8 +63,8 @@ pub fn solve_pt2(input_file: &str) -> u64 {
         }
     }
     let mut results: Vec<u64> = vec![];
-    // for lake in &lakes[4..5] {
     for lake in lakes[0..1].iter().chain(&lakes[2..5]) {
+        // for lake in &lakes {
         let seen_positions = Rc::new(RefCell::new(FxHashSet::default()));
         let mut multi_walker = MultiWalker::new(lake, seen_positions);
         while multi_walker.progress() != MultiWalkResult::Finished {}
@@ -87,6 +87,10 @@ mod tests {
     const EXAMPLE_PT2: u64 = 11424;
     const ACTUAL_PT1: u64 = 56958648320;
     const ACTUAL_PT2: u64 = 0;
+    // 0: 31,
+    // 2: 32,
+    // 3: 79,
+    // 4: 542,
 
     // #[test]
     // fn example() {
