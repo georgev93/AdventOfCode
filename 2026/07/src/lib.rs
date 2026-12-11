@@ -10,7 +10,7 @@ use std::collections::VecDeque;
 use rustc_hash::FxHashSet;
 
 use crate::file_parser::FileParser;
-use crate::linear::Equation;
+use crate::linear::equation::Equation;
 use crate::locations::{Relation, RelationID};
 use crate::map::{Map, Usefulness};
 
@@ -25,27 +25,8 @@ pub fn solve_pt1(input_file: &str) -> u64 {
 
 pub fn solve_pt2(input_file: &str) -> u64 {
     dbg!(input_file.lines().count());
-    let mut hashset = FxHashSet::<Equation>::default();
-    for line in input_file.lines() {
-        hashset.insert(Relation::from(line).into());
-    }
-    let mut equations = Vec::new();
-    let mut involved_variables = FxHashSet::<RelationID>::default();
-    let mut get_equation_queue = VecDeque::<RelationID>::from(["SHOVEL".into()]);
-    while !get_equation_queue.is_empty() {
-        let curr_id = get_equation_queue.pop_front().unwrap();
-        if involved_variables.replace(curr_id.clone()).is_some() {
-            continue;
-        }
-        for equation in &hashset {
-            if equation.uses_variable(&curr_id) {
-                equations.push(equation);
-                get_equation_queue.extend(equation.get_related_variables());
-            }
-        }
-    }
+    let equations = get_equations_related_to(input_file, "X");
     dbg!(equations.len());
-    dbg!(involved_variables.len());
     // for thing in &hashset {
     //     if thing.uses_variable("SHOVEL") {
     //         dbg!(thing);
@@ -104,6 +85,30 @@ pub fn solve_pt2(input_file: &str) -> u64 {
     // dbg!(ids.len());
     // dbg!(rules.len());
     // dbg!(rules);
+}
+
+pub fn get_equations_related_to(file: impl AsRef<str>, id: impl AsRef<str>) -> Vec<Equation> {
+    let mut hashset = FxHashSet::<Equation>::default();
+    for line in file.as_ref().lines() {
+        hashset.insert(Relation::from(line).into());
+    }
+    let mut involved_equations = FxHashSet::<Equation>::default();
+    let mut involved_variables = FxHashSet::<RelationID>::default();
+    let mut get_equation_queue = VecDeque::<RelationID>::from([id.as_ref().into()]);
+    while !get_equation_queue.is_empty() {
+        let curr_id = get_equation_queue.pop_front().unwrap();
+        if involved_variables.replace(curr_id.clone()).is_some() {
+            continue;
+        }
+        for equation in &hashset {
+            if equation.uses_variable(&curr_id) {
+                get_equation_queue.extend(equation.get_related_variables());
+                involved_equations.insert(equation.to_owned());
+            }
+        }
+    }
+    dbg!(involved_variables.len());
+    involved_equations.into_iter().collect::<Vec<Equation>>()
 }
 
 pub fn solve(input_file: &str) -> (u64, u64) {
