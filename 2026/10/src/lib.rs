@@ -47,6 +47,7 @@ pub fn solve_pt2(input_file: &str) -> u64 {
     let mut lake_score = vec![0u64; lakes.len()];
     let mut walked_tiles_per_lake: Vec<Vec<Vec<Coord>>> = vec![Vec::new(); lakes.len()];
     for (lake_num, lake) in lakes.iter_mut().enumerate() {
+        lake.rank_tiles();
         for walker in lake.get_walkers().iter_mut() {
             loop {
                 if walker.walk() == WalkResult::AtShelter {
@@ -63,7 +64,8 @@ pub fn solve_pt2(input_file: &str) -> u64 {
         }
     }
     let mut results: Vec<u64> = vec![];
-    for lake in lakes[0..1].iter().chain(&lakes[2..5]) {
+    // for lake in lakes[0..1].iter().chain(&lakes[2..5]) {
+    for lake in &lakes[0..1] {
         // for lake in &lakes {
         let seen_positions = Rc::new(RefCell::new(FxHashSet::default()));
         let mut multi_walker = MultiWalker::new(lake, seen_positions);
@@ -104,7 +106,7 @@ mod tests {
     fn example_pts() {
         let my_file = FileParser::new("data/example.txt");
         assert_eq!(solve_pt1(my_file.get_str()), EXAMPLE_PT1);
-        // assert_eq!(solve_pt2(my_file.get_str()), EXAMPLE_PT2);
+        assert_eq!(solve_pt2(my_file.get_str()), EXAMPLE_PT2);
     }
 
     // #[test]
@@ -119,6 +121,6 @@ mod tests {
     fn actual_pts() {
         let my_file = FileParser::new("data/input.txt");
         assert_eq!(solve_pt1(my_file.get_str()), ACTUAL_PT1);
-        assert_eq!(solve_pt2(my_file.get_str()), ACTUAL_PT2);
+        // assert_eq!(solve_pt2(my_file.get_str()), ACTUAL_PT2);
     }
 }

@@ -11,6 +11,7 @@ pub struct CrystalLake {
     shelters: Vec<Coord>,
     walked_grid: Vec<Vec<bool>>,
     grid_width: usize,
+    ranks: Vec<Vec<Option<usize>>>,
     grid_height: usize,
 }
 
@@ -58,6 +59,7 @@ impl<T: AsRef<str>> From<T> for CrystalLake {
             robots,
             shelters,
             walked_grid: vec![vec![false; grid_width]; grid_height],
+            ranks: vec![vec![None; grid_width]; grid_height],
             grid_width,
             grid_height,
         }
@@ -75,6 +77,31 @@ impl CrystalLake {
             }
         }
         directions
+    }
+
+    pub fn rank_tiles(&mut self) {
+        for shelter in self.shelters.iter().cloned() {
+            let mut curr = shelter;
+            let mut curr_count = 0;
+            let mut queue: Vec<(Coord, usize)> = Vec::new();
+            loop {
+                if self.ranks[curr.y][curr.x].is_none() {
+                    self.ranks[curr.y][curr.x] = Some(curr_count);
+                    for dir in self.available_directions_at(curr) {
+                        queue.push((curr.direction(dir), curr_count + 1));
+                    }
+                }
+                let Some((curr_temp, curr_count_temp)) = queue.pop() else {
+                    break;
+                };
+                curr = curr_temp;
+                curr_count = curr_count_temp;
+            }
+        }
+    }
+
+    pub fn get_tile_rank(&self, tile: Coord) -> Option<usize> {
+        self.ranks[tile.y][tile.x]
     }
 
     pub fn available_walked_directions_at(&self, c: Coord) -> Vec<Direction> {
