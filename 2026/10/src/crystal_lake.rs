@@ -1,4 +1,4 @@
-use std::{cmp::Reverse, collections::BinaryHeap};
+use std::{cmp::Reverse, collections::BinaryHeap, hash::Hash};
 
 use rustc_hash::FxHashSet;
 
@@ -16,21 +16,36 @@ pub struct State {
     pub dirs_taken: Vec<Direction>,
 }
 
+#[derive(Debug, Default, Clone)]
+pub struct SortableState(State);
+
+impl Hash for State {
+    fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
+        self.positions.hash(state);
+    }
+}
+
 impl PartialEq for State {
     fn eq(&self, other: &Self) -> bool {
-        self.score == other.score
+        self.positions == other.positions
     }
 }
 impl Eq for State {}
 
-impl PartialOrd for State {
+impl PartialEq for SortableState {
+    fn eq(&self, other: &Self) -> bool {
+        self.0.score == other.0.score
+    }
+}
+impl Eq for SortableState {}
+impl PartialOrd for SortableState {
     fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
         Some(self.cmp(other))
     }
 }
-impl Ord for State {
+impl Ord for SortableState {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
-        self.score.cmp(&other.score)
+        self.0.score.cmp(&other.0.score)
     }
 }
 
@@ -164,20 +179,20 @@ impl CrystalLake {
             score: 1_000_000,
             dirs_taken: vec![],
         };
-        let mut state_queue: BinaryHeap<Reverse<State>> = BinaryHeap::new();
-        let mut hash_set = FxHashSet::<Vec<Coord>>::default();
-        hash_set.insert(curr_state.positions.clone());
+        let mut state_queue: BinaryHeap<Reverse<SortableState>> = BinaryHeap::new();
+        let mut hash_set = FxHashSet::<State>::default();
+        hash_set.insert(curr_state.clone());
         loop {
             if curr_state.positions.iter().all(|&p| self.is_shelter(p)) {
-                let mut found_string: String = String::new();
-                curr_state.dirs_taken.iter().for_each(|d| match d {
-                    Direction::North => found_string += "U",
-                    Direction::East => found_string += "R",
-                    Direction::South => found_string += "D",
-                    Direction::West => found_string += "L",
-                    _ => panic!("Bad dir"),
-                });
-                dbg!(found_string);
+                // let mut found_string: String = String::new();
+                // curr_state.dirs_taken.iter().for_each(|d| match d {
+                //     Direction::North => found_string += "U",
+                //     Direction::East => found_string += "R",
+                //     Direction::South => found_string += "D",
+                //     Direction::West => found_string += "L",
+                //     _ => panic!("Bad dir"),
+                // });
+                // dbg!(found_string);
                 return curr_state.steps;
             }
             WALK_DIRS
@@ -204,12 +219,7 @@ impl CrystalLake {
                         .iter()
                         .map(|pos| self.get_tile_rank(pos))
                         .try_fold(0, |acc, x| Some(acc.max(x?)))
-                        && hash_set.insert(positions.clone())
                     {
-                        // dbg!("Success");
-                        // dbg!(current_score);
-                        // dbg!(curr_state.steps + 1);
-                        // dbg!(&positions);
                         let mut dirs_taken = curr_state.dirs_taken.clone();
                         dirs_taken.push(direction.to_owned());
                         let state_for_queue = State {
@@ -218,14 +228,30 @@ impl CrystalLake {
                             score: current_score + curr_state.steps + 1,
                             dirs_taken,
                         };
+                        // if hash_set.get(&state_for_queue).is_some() {
+                        //     return;
+                        // }
+                        if let Some(existing_hash) = hash_set.get(&state_for_queue)
+                            && existing_hash.score <= state_for_queue.score
+                        {
+                            // dbg!("Existing hash found and is better!");
+                            // dbg!(existing_hash.score);
+                            // dbg!(state_for_queue.score);
+                            return;
+                        }
+                        hash_set.replace(state_for_queue.clone());
+                        // dbg!("Success");
+                        // dbg!(current_score);
+                        // dbg!(curr_state.steps + 1);
+                        // dbg!(&positions);
                         // dbg!(&state_for_queue);
-                        state_queue.push(Reverse(state_for_queue))
+                        state_queue.push(Reverse(SortableState(state_for_queue)))
                     }
                 });
             let Some(Reverse(next_state)) = state_queue.pop() else {
                 panic!("Queue empty: Could not find solution");
             };
-            curr_state = next_state;
+            curr_state = next_state.0;
         }
     }
 

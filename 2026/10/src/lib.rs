@@ -33,7 +33,6 @@ pub fn solve_pt1(input_file: &str) -> u64 {
             .map(|(c, _)| lake.get_tile_rank(c).unwrap())
             .sum::<usize>() as u64;
     }
-    dbg!(&lake_score);
     lake_score.iter().product()
 }
 
@@ -52,28 +51,11 @@ pub fn solve_pt2(input_file: &str) -> u64 {
             .map(|(c, _)| lake.get_tile_rank(c).unwrap())
             .sum::<usize>() as u64;
     }
-    // lake_score.iter().product()
     lakes
         .iter()
         .map(CrystalLake::get_shortest_mult)
         .product::<usize>() as u64
-    // for (i, walked_tiles) in walked_tiles_per_lake.into_iter().enumerate() {
-    //     for walked_tile_per_section in walked_tiles {
-    //         lakes[i].record_walked_tiles(&walked_tile_per_section);
-    //     }
-    // }
-    // let mut results: Vec<u64> = vec![];
-    // // for lake in lakes[0..1].iter().chain(&lakes[2..5]) {
-    // for lake in &lakes[0..1] {
-    //     // for lake in &lakes {
-    //     let seen_positions = Rc::new(RefCell::new(FxHashSet::default()));
-    //     let mut multi_walker = MultiWalker::new(lake, seen_positions);
-    //     while multi_walker.progress() != MultiWalkResult::Finished {}
-    //     println!("{}", multi_walker.steps);
-    //     results.push(multi_walker.steps);
-    // }
-    // dbg!(&results);
-    // results.iter().product()
+    // lakes[0].get_shortest_mult() as u64
 }
 
 pub fn solve(input_file: &str) -> (u64, u64) {
@@ -87,7 +69,7 @@ mod tests {
     const EXAMPLE_PT1: u64 = 48384;
     const EXAMPLE_PT2: u64 = 11424;
     const ACTUAL_PT1: u64 = 56958648320;
-    const ACTUAL_PT2: u64 = 0; // 1107192900 too high
+    const ACTUAL_PT2: u64 = 1061886400; // 1107192900 too high
     // 0: 31,
     // 2: 32,
     // 3: 79,
