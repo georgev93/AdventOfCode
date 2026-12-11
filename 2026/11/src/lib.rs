@@ -91,6 +91,6 @@ mod tests {
     fn actual_pts() {
         let my_file = FileParser::new("data/input.txt");
         assert_eq!(solve_pt1(my_file.get_str()), ACTUAL_PT1);
-        // assert_eq!(solve_pt2(my_file.get_str()), ACTUAL_PT2);
+        assert_eq!(solve_pt2(my_file.get_str()), ACTUAL_PT2);
     }
 }

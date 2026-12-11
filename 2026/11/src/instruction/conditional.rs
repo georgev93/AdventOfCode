@@ -1,5 +1,6 @@
 use std::ops::Range;
 use std::ops::{Add, AddAssign, Mul, MulAssign, Neg, Sub, SubAssign};
+use std::thread::current;
 
 use crate::instruction::Conditional::{GreaterThan, LessThan, Unconditional};
 
@@ -53,29 +54,23 @@ impl Conditional {
 }
 
 pub fn simplify_conditional_vec(mut input_vec: Vec<Conditional>) -> Vec<Conditional> {
-    if input_vec.len() < 2 {
-        return input_vec;
+    let mut out: Vec<Conditional> = Vec::with_capacity(input_vec.len());
+    input_vec.sort();
+    for conditional in input_vec {
+        let mut curr = conditional;
+
+        while let Some(previous) = out.last() {
+            match curr.try_join(previous) {
+                Some(merged) => {
+                    out.pop();
+                    curr = merged;
+                }
+                None => break,
+            }
+        }
+        out.push(curr);
     }
-    let mut count = 0;
-    while input_vec.len() != count {
-        count = input_vec.len();
-        input_vec.sort();
-        let consolidated_vec = input_vec
-            .windows(2)
-            .rev()
-            .flat_map(|window| {
-                let a = window[0];
-                let b = window[1];
-                let Some(combined_conditional) = a.try_join(&b) else {
-                    return vec![b];
-                };
-                vec![combined_conditional]
-            })
-            .collect::<Vec<Conditional>>();
-        dbg!(&consolidated_vec);
-        input_vec = consolidated_vec;
-    }
-    input_vec
+    out
 }
 
 impl From<&str> for Conditional {
