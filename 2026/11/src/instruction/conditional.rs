@@ -1,4 +1,5 @@
-use std::ops::{Add, Neg};
+use std::ops::Range;
+use std::ops::{Add, AddAssign, Mul, MulAssign, Neg, Sub, SubAssign};
 
 use crate::instruction::Conditional::{GreaterThan, LessThan, Unconditional};
 
@@ -33,9 +34,8 @@ impl Conditional {
     }
 }
 
-impl<T: AsRef<str>> From<T> for Conditional {
-    fn from(value: T) -> Self {
-        let value = value.as_ref();
+impl From<&str> for Conditional {
+    fn from(value: &str) -> Self {
         let value_string = value
             .chars()
             .filter(|c| !c.is_whitespace())
@@ -75,8 +75,8 @@ impl Neg for Conditional {
     fn neg(self) -> Self::Output {
         match self {
             Self::Unconditional => Self::Unconditional,
-            Self::LessThan(x) => Self::GreaterThan(x),
-            Self::GreaterThan(x) => Self::LessThan(x),
+            Self::LessThan(x) => Self::GreaterThan(x - 1),
+            Self::GreaterThan(x) => Self::LessThan(x + 1),
             // Between 2-5 is 3,4 --- Not Between 2,5 is anything but 3,4
             Self::Between(low, high) => Self::NotBetween(low, high),
             Self::NotBetween(low, high) => Self::Between(low, high),
@@ -94,6 +94,91 @@ impl Add<i64> for Conditional {
             Self::Between(low, high) => Self::Between(low + rhs, high + rhs),
             Self::NotBetween(low, high) => Self::NotBetween(low + rhs, high + rhs),
         }
+    }
+}
+
+impl Sub<i64> for Conditional {
+    type Output = Conditional;
+    fn sub(self, rhs: i64) -> Self::Output {
+        self + -(rhs)
+    }
+}
+
+impl SubAssign<i64> for Conditional {
+    fn sub_assign(&mut self, rhs: i64) {
+        *self = *self - rhs
+    }
+}
+
+impl From<i64> for Conditional {
+    fn from(value: i64) -> Self {
+        Conditional::Between(value - 1, value + 1)
+    }
+}
+
+impl From<Conditional> for Range<i64> {
+    fn from(value: Conditional) -> Self {
+        match value {
+            Conditional::Unconditional => panic!("Tried to resolve Unconditional"),
+            Conditional::LessThan(x) => panic!("Tried to resolve Less Than"),
+            Conditional::GreaterThan(x) => panic!("Tried to resolve Greater Than"),
+            Conditional::Between(low, high) => {
+                if (low + 1) >= high {
+                    panic!("Tried to resolve between range but range invalid");
+                }
+                (low + 1)..high
+            }
+            Conditional::NotBetween(low, high) => panic!("Tried to resolve No Between"),
+        }
+    }
+}
+
+impl AddAssign<i64> for Conditional {
+    fn add_assign(&mut self, rhs: i64) {
+        *self = *self + rhs;
+    }
+}
+
+impl Mul<i64> for Conditional {
+    type Output = Conditional;
+    fn mul(self, rhs: i64) -> Self::Output {
+        match self {
+            Self::Unconditional => Self::Unconditional,
+            Self::LessThan(x) => {
+                if rhs < 0 {
+                    Self::GreaterThan(x * rhs)
+                } else {
+                    Self::LessThan(x * rhs)
+                }
+            }
+            Self::GreaterThan(x) => {
+                if rhs < 0 {
+                    Self::LessThan(x * rhs)
+                } else {
+                    Self::GreaterThan(x * rhs)
+                }
+            }
+            Self::Between(low, high) => {
+                if rhs < 0 {
+                    Self::Between(high * rhs, low * rhs)
+                } else {
+                    Self::Between(low * rhs, high * rhs)
+                }
+            }
+            Self::NotBetween(low, high) => {
+                if rhs < 0 {
+                    Self::NotBetween(high * rhs, low * rhs)
+                } else {
+                    Self::NotBetween(low * rhs, high * rhs)
+                }
+            }
+        }
+    }
+}
+
+impl MulAssign<i64> for Conditional {
+    fn mul_assign(&mut self, rhs: i64) {
+        *self = *self * rhs;
     }
 }
 
@@ -358,5 +443,8 @@ mod tests {
             NB(9, 11) + NB(3, 9),
             [LessThan(4), Between(8, 10), GreaterThan(10)]
         );
+
+        // Spot
+        assert_eq!(Between(2384, 2386) + LessThan(2385), []);
     }
 }

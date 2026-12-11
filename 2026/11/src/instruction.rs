@@ -70,7 +70,38 @@ impl Instruction {
         }
     }
 
-    pub fn split_at_conditional(&self) -> Vec<Self> {
+    pub fn reverse_instruction(&self, input_conditions: &[Conditional]) -> Vec<Conditional> {
+        let mut output = vec![];
+        for in_condition in input_conditions {
+            for instruction in self.split_into_possibilities() {
+                let mut in_condition = in_condition.to_owned();
+                in_condition -= instruction.delta;
+                if instruction.negate {
+                    in_condition *= -1i64;
+                }
+                output.extend(in_condition + instruction.conditional);
+            }
+        }
+        output
+    }
+
+    // pub fn get_possible_inputs(&self, input_conditions: &[Conditional]) -> Vec<Conditional> {
+    //     let mut possibilities = Vec::new();
+    //     for possibility in self.split_at_conditional() {
+    //         let mut new_conditions = vec![];
+    //         for &condition in &input_conditions {
+    //             new_conditions.extend(condition + possibility.conditional.to_owned());
+    //         }
+    //         if new_conditions.is_empty() {
+    //             continue;
+    //         }
+    //         possibilities.extend(possibility.get_possible_inputs(input_num, new_conditions));
+    //     }
+    //
+    //     possibilities
+    // }
+
+    pub fn split_into_possibilities(&self) -> Vec<Self> {
         let neg_conditional = -self.conditional;
         if neg_conditional == self.conditional {
             vec![self.to_owned()]
@@ -84,5 +115,61 @@ impl Instruction {
                 },
             ]
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::ops::Range;
+
+    macro_rules! range_from_i64 {
+        ($input:expr) => {
+            ($input)..($input + 1)
+        };
+    }
+
+    #[test]
+    fn test_reverse_operation() {
+        let instruction: Instruction = "acc = acc + -359".into();
+        assert_eq!(
+            std::ops::Range::from(instruction.reverse_instruction(&[2026.into()])[0]),
+            range_from_i64!(2385)
+        );
+
+        let instruction: Instruction = "acc = 4769 - acc if acc < 2385".into();
+        assert_eq!(
+            instruction
+                .reverse_instruction(&[2385.into()])
+                .iter()
+                .map(|&cond| std::ops::Range::from(cond))
+                .collect::<Vec<_>>(),
+            vec![range_from_i64!(2384), range_from_i64!(2385)]
+        );
+
+        let instruction: Instruction = "acc = acc + -1 if acc < 2384".into();
+        assert_eq!(
+            instruction
+                .reverse_instruction(&[2384.into(), 2385.into()])
+                .iter()
+                .map(|&cond| std::ops::Range::from(cond))
+                .collect::<Vec<_>>(),
+            vec![range_from_i64!(2384), range_from_i64!(2385)]
+        );
+
+        let instruction: Instruction = "acc = 4765 - acc if acc < 2382".into();
+        assert_eq!(
+            instruction
+                .reverse_instruction(&[2384.into(), 2385.into()])
+                .iter()
+                .map(|&cond| std::ops::Range::from(cond))
+                .collect::<Vec<_>>(),
+            vec![
+                range_from_i64!(2381),
+                range_from_i64!(2384),
+                range_from_i64!(2380),
+                range_from_i64!(2385),
+            ]
+        );
     }
 }

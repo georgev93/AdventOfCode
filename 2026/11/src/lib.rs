@@ -1,7 +1,13 @@
 mod instruction;
 
 pub mod file_parser;
-use crate::{file_parser::FileParser, instruction::Instruction};
+use crate::{
+    file_parser::FileParser,
+    instruction::{
+        Conditional::{self, Between},
+        Instruction,
+    },
+};
 
 pub fn solve_pt1(input_file: &str) -> u64 {
     let instructions = input_file
@@ -23,12 +29,23 @@ pub fn solve_pt2(input_file: &str) -> u64 {
         .map(Instruction::from)
         .collect::<Vec<Instruction>>();
 
-    let reversed_instructions = instructions
-        .into_iter()
-        .rev()
-        .map(|i| -i)
-        .collect::<Vec<Instruction>>();
-    0
+    let reversed_instructions = instructions.into_iter().rev().collect::<Vec<Instruction>>();
+    let mut overall_conditions: Vec<Conditional> = vec![Between(2025, 2027)];
+    for (idx, instruction) in reversed_instructions.iter().enumerate() {
+        // for instruction in &reversed_instructions[0..3] {
+        println!("{}", idx);
+        if overall_conditions.is_empty() {
+            panic!("RAN OUT OF CONDITIONS!");
+        }
+        let conditions_at_this_stage = instruction.reverse_instruction(&overall_conditions);
+        overall_conditions = conditions_at_this_stage;
+    }
+    let mut count = 0;
+    for condition in overall_conditions {
+        count += std::ops::Range::from(condition).count();
+    }
+    // dbg!(overall_conditions);
+    count as u64
 }
 
 pub fn solve(input_file: &str) -> (u64, u64) {
@@ -40,7 +57,7 @@ mod tests {
     use super::*;
 
     const EXAMPLE_PT1: u64 = 3545;
-    const EXAMPLE_PT2: u64 = 0;
+    const EXAMPLE_PT2: u64 = 40;
     const ACTUAL_PT1: u64 = 136497791;
     const ACTUAL_PT2: u64 = 0;
 
@@ -53,11 +70,16 @@ mod tests {
     // }
 
     #[test]
-    fn example_pts() {
+    fn example_pt1() {
         let my_file = FileParser::new("data/example.txt");
         assert_eq!(solve_pt1(my_file.get_str()), EXAMPLE_PT1);
-        // assert_eq!(solve_pt2(my_file.get_str()), EXAMPLE_PT2);
     }
+
+    // #[test]
+    // fn example_pt2() {
+    //     let my_file = FileParser::new("data/example.txt");
+    //     assert_eq!(solve_pt2(my_file.get_str()), EXAMPLE_PT2);
+    // }
 
     // #[test]
     // fn actual() {
@@ -71,6 +93,6 @@ mod tests {
     fn actual_pts() {
         let my_file = FileParser::new("data/input.txt");
         assert_eq!(solve_pt1(my_file.get_str()), ACTUAL_PT1);
-        // assert_eq!(solve_pt2(my_file.get_str()), ACTUAL_PT2);
+        assert_eq!(solve_pt2(my_file.get_str()), ACTUAL_PT2);
     }
 }
