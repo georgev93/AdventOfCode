@@ -1,8 +1,38 @@
+use std::{cmp::Reverse, collections::BinaryHeap};
+
+use rustc_hash::FxHashSet;
+
 use crate::{
     coord::Coord,
-    direction::{Direction, WALK_DIRS},
+    direction::{self, Direction, WALK_DIRS},
     walker::Walker,
 };
+
+#[derive(Debug, Default, Clone)]
+pub struct State {
+    pub positions: Vec<Coord>,
+    pub steps: usize,
+    pub score: usize,
+    pub dirs_taken: Vec<Direction>,
+}
+
+impl PartialEq for State {
+    fn eq(&self, other: &Self) -> bool {
+        self.score == other.score
+    }
+}
+impl Eq for State {}
+
+impl PartialOrd for State {
+    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
+        Some(self.cmp(other))
+    }
+}
+impl Ord for State {
+    fn cmp(&self, other: &Self) -> std::cmp::Ordering {
+        self.score.cmp(&other.score)
+    }
+}
 
 #[derive(Clone)]
 pub struct CrystalLake {
@@ -100,7 +130,7 @@ impl CrystalLake {
         }
     }
 
-    pub fn get_tile_rank(&self, tile: Coord) -> Option<usize> {
+    pub fn get_tile_rank(&self, tile: &Coord) -> Option<usize> {
         self.ranks[tile.y][tile.x]
     }
 
@@ -121,6 +151,82 @@ impl CrystalLake {
             .iter()
             .map(|&(c, _)| Walker::new(self, c))
             .collect()
+    }
+
+    pub fn get_shortest_mult(&self) -> usize {
+        let mut curr_positions = Vec::new();
+        for robot in &self.robots {
+            curr_positions.push(robot.0);
+        }
+        let mut curr_state = State {
+            positions: curr_positions,
+            steps: 0,
+            score: 1_000_000,
+            dirs_taken: vec![],
+        };
+        let mut state_queue: BinaryHeap<Reverse<State>> = BinaryHeap::new();
+        let mut hash_set = FxHashSet::<Vec<Coord>>::default();
+        hash_set.insert(curr_state.positions.clone());
+        loop {
+            if curr_state.positions.iter().all(|&p| self.is_shelter(p)) {
+                let mut found_string: String = String::new();
+                curr_state.dirs_taken.iter().for_each(|d| match d {
+                    Direction::North => found_string += "U",
+                    Direction::East => found_string += "R",
+                    Direction::South => found_string += "D",
+                    Direction::West => found_string += "L",
+                    _ => panic!("Bad dir"),
+                });
+                dbg!(found_string);
+                return curr_state.steps;
+            }
+            WALK_DIRS
+                .iter()
+                .map(|dir| {
+                    let ret_val = curr_state
+                        .positions
+                        .iter()
+                        .map(|p| {
+                            let new_pos = p.direction(dir.to_owned());
+                            if self.is_walkable_tile(new_pos) {
+                                new_pos
+                            } else {
+                                p.to_owned()
+                            }
+                        })
+                        .collect::<Vec<Coord>>();
+                    (ret_val, dir)
+                })
+                .for_each(|(positions, direction)| {
+                    // dbg!("Trying");
+                    // dbg!(&positions);
+                    if let Some(current_score) = positions
+                        .iter()
+                        .map(|pos| self.get_tile_rank(pos))
+                        .try_fold(0, |acc, x| Some(acc.max(x?)))
+                        && hash_set.insert(positions.clone())
+                    {
+                        // dbg!("Success");
+                        // dbg!(current_score);
+                        // dbg!(curr_state.steps + 1);
+                        // dbg!(&positions);
+                        let mut dirs_taken = curr_state.dirs_taken.clone();
+                        dirs_taken.push(direction.to_owned());
+                        let state_for_queue = State {
+                            positions,
+                            steps: curr_state.steps + 1,
+                            score: current_score + curr_state.steps + 1,
+                            dirs_taken,
+                        };
+                        // dbg!(&state_for_queue);
+                        state_queue.push(Reverse(state_for_queue))
+                    }
+                });
+            let Some(Reverse(next_state)) = state_queue.pop() else {
+                panic!("Queue empty: Could not find solution");
+            };
+            curr_state = next_state;
+        }
     }
 
     pub fn record_walked_tiles(&mut self, walked_coords: &[Coord]) {
