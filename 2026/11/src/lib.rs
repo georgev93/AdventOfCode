@@ -30,16 +30,13 @@ pub fn solve_pt2(input_file: &str) -> u64 {
     let reversed_instructions = instructions.into_iter().rev().collect::<Vec<Instruction>>();
     let mut overall_conditions: Vec<Conditional> = vec![2026.into()];
     for (idx, instruction) in reversed_instructions.iter().enumerate() {
-        println!("{}", idx);
-        if overall_conditions.is_empty() {
-            panic!("RAN OUT OF CONDITIONS!");
-        }
+        // if overall_conditions.is_empty() {
+        //     panic!("RAN OUT OF CONDITIONS!");
+        // }
         let conditions_at_this_stage = instruction.reverse_instruction(&overall_conditions);
         overall_conditions = simplify_conditional_vec(conditions_at_this_stage);
-        // overall_conditions = conditions_at_this_stage;
     }
     let mut count = 0;
-    dbg!(&overall_conditions);
     for condition in overall_conditions {
         count += std::ops::Range::from(condition).count();
     }
@@ -57,7 +54,7 @@ mod tests {
     const EXAMPLE_PT1: u64 = 3545;
     const EXAMPLE_PT2: u64 = 40;
     const ACTUAL_PT1: u64 = 136497791;
-    const ACTUAL_PT2: u64 = 0;
+    const ACTUAL_PT2: u64 = 196886279602930;
 
     // #[test]
     // fn example() {
