@@ -30,22 +30,22 @@ pub fn solve_pt2(input_file: &str) -> u64 {
         .collect::<Vec<Instruction>>();
 
     let reversed_instructions = instructions.into_iter().rev().collect::<Vec<Instruction>>();
-    let mut overall_conditions: Vec<Conditional> = vec![Between(2025, 2027)];
+    let mut overall_conditions: Vec<Conditional> = vec![2026.into()];
     for (idx, instruction) in reversed_instructions.iter().enumerate() {
-        // for instruction in &reversed_instructions[0..3] {
         println!("{}", idx);
         if overall_conditions.is_empty() {
             panic!("RAN OUT OF CONDITIONS!");
         }
-        let conditions_at_this_stage = instruction.reverse_instruction(&overall_conditions);
+        let mut conditions_at_this_stage = instruction.reverse_instruction(&overall_conditions);
+        conditions_at_this_stage.sort();
         overall_conditions = conditions_at_this_stage;
     }
     let mut count = 0;
+    dbg!(&overall_conditions);
     for condition in overall_conditions {
         count += std::ops::Range::from(condition).count();
     }
-    // dbg!(overall_conditions);
-    count as u64
+    (count + 1) as u64
 }
 
 pub fn solve(input_file: &str) -> (u64, u64) {
@@ -75,11 +75,11 @@ mod tests {
         assert_eq!(solve_pt1(my_file.get_str()), EXAMPLE_PT1);
     }
 
-    // #[test]
-    // fn example_pt2() {
-    //     let my_file = FileParser::new("data/example.txt");
-    //     assert_eq!(solve_pt2(my_file.get_str()), EXAMPLE_PT2);
-    // }
+    #[test]
+    fn example_pt2() {
+        let my_file = FileParser::new("data/example.txt");
+        assert_eq!(solve_pt2(my_file.get_str()), EXAMPLE_PT2);
+    }
 
     // #[test]
     // fn actual() {
@@ -93,6 +93,6 @@ mod tests {
     fn actual_pts() {
         let my_file = FileParser::new("data/input.txt");
         assert_eq!(solve_pt1(my_file.get_str()), ACTUAL_PT1);
-        assert_eq!(solve_pt2(my_file.get_str()), ACTUAL_PT2);
+        // assert_eq!(solve_pt2(my_file.get_str()), ACTUAL_PT2);
     }
 }

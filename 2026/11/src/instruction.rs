@@ -130,7 +130,7 @@ mod tests {
     }
 
     #[test]
-    fn test_reverse_operation() {
+    fn test_reverse_operation_from_ex() {
         let instruction: Instruction = "acc = acc + -359".into();
         assert_eq!(
             std::ops::Range::from(instruction.reverse_instruction(&[2026.into()])[0]),
