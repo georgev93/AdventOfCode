@@ -5,6 +5,7 @@ use rustc_hash::{FxHashMap, FxHashSet};
 
 use crate::{
     coord::Coord,
+    linear::equation::Equation,
     locations::{Distance, Relation, RelationID, RelationType},
 };
 
@@ -61,6 +62,21 @@ impl Map {
         }
         self.push(relation);
         true
+    }
+
+    pub fn get_equations(&self) -> Vec<Equation> {
+        let mut out = vec![];
+        for (id, rel_type) in &self.0 {
+            out.push(
+                Relation {
+                    id: id.clone(),
+                    rel_type: unsafe { rel_type.get().as_ref().unwrap() }.clone(),
+                }
+                .into(),
+            );
+        }
+        out
+        // id.get().as_ref().unwrap()
     }
 
     pub fn resolve_and_get(&self, id: impl AsRef<str>, visited: Vec<String>) -> Option<Coord> {

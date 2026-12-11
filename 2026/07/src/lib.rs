@@ -24,9 +24,34 @@ pub fn solve_pt1(input_file: &str) -> u64 {
 }
 
 pub fn solve_pt2(input_file: &str) -> u64 {
-    dbg!(input_file.lines().count());
-    let equations = get_equations_related_to(input_file, "X");
-    dbg!(equations.len());
+    // let equations = get_equations_related_to(input_file, "X");
+    // let mut variables = FxHashSet::<RelationID>::default();
+    // for equation in &equations {
+    //     for id in equation.get_related_variables() {
+    //         variables.insert(id);
+    //     }
+    // }
+    // dbg!(&variables.len());
+    let mut equations = FxHashSet::<Equation>::default();
+
+    for line in input_file.lines() {
+        equations.insert(Relation::from(line).into());
+    }
+
+    // let mut map = Map::default();
+    // for line in input_file.lines() {
+    //     map.push(line.into());
+    // }
+    // map.resolve_all();
+    // for equation in map.get_equations() {
+    //     equations.insert(equation);
+    // }
+
+    let involved_equations = get_equations_related_to(&equations, "X");
+    dbg!(&involved_equations);
+
+    dbg!(&involved_equations.len());
+    // dbg!(equations.len());
     // for thing in &hashset {
     //     if thing.uses_variable("SHOVEL") {
     //         dbg!(thing);
@@ -87,11 +112,10 @@ pub fn solve_pt2(input_file: &str) -> u64 {
     // dbg!(rules);
 }
 
-pub fn get_equations_related_to(file: impl AsRef<str>, id: impl AsRef<str>) -> Vec<Equation> {
-    let mut hashset = FxHashSet::<Equation>::default();
-    for line in file.as_ref().lines() {
-        hashset.insert(Relation::from(line).into());
-    }
+pub fn get_equations_related_to(
+    equations: &FxHashSet<Equation>,
+    id: impl AsRef<str>,
+) -> Vec<Equation> {
     let mut involved_equations = FxHashSet::<Equation>::default();
     let mut involved_variables = FxHashSet::<RelationID>::default();
     let mut get_equation_queue = VecDeque::<RelationID>::from([id.as_ref().into()]);
@@ -100,7 +124,7 @@ pub fn get_equations_related_to(file: impl AsRef<str>, id: impl AsRef<str>) -> V
         if involved_variables.replace(curr_id.clone()).is_some() {
             continue;
         }
-        for equation in &hashset {
+        for equation in equations {
             if equation.uses_variable(&curr_id) {
                 get_equation_queue.extend(equation.get_related_variables());
                 involved_equations.insert(equation.to_owned());
