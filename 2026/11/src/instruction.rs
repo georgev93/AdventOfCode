@@ -1,5 +1,7 @@
 mod conditional;
 
+use std::ops::Neg;
+
 pub use conditional::Conditional;
 
 #[derive(Debug, Clone, Copy, Eq, PartialEq)]
@@ -35,6 +37,25 @@ impl<T: AsRef<str>> From<T> for Instruction {
             delta,
             negate,
             conditional,
+        }
+    }
+}
+
+impl Neg for Instruction {
+    type Output = Self;
+    fn neg(self) -> Self::Output {
+        if self.negate {
+            Self {
+                delta: self.delta,
+                negate: true,
+                conditional: self.conditional,
+            }
+        } else {
+            Self {
+                delta: -self.delta,
+                negate: false,
+                conditional: self.conditional,
+            }
         }
     }
 }
