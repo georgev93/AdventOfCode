@@ -17,6 +17,17 @@ pub fn solve_pt1(input_file: &str) -> u64 {
 }
 
 pub fn solve_pt2(input_file: &str) -> u64 {
+    let instructions = input_file
+        .trim_ascii()
+        .lines()
+        .map(Instruction::from)
+        .collect::<Vec<Instruction>>();
+
+    let reversed_instructions = instructions
+        .into_iter()
+        .rev()
+        .map(|i| -i)
+        .collect::<Vec<Instruction>>();
     0
 }
 

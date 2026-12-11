@@ -69,4 +69,20 @@ impl Instruction {
             *operand += self.delta;
         }
     }
+
+    pub fn split_at_conditional(&self) -> Vec<Self> {
+        let neg_conditional = -self.conditional;
+        if neg_conditional == self.conditional {
+            vec![self.to_owned()]
+        } else {
+            vec![
+                self.to_owned(),
+                Instruction {
+                    delta: 0,
+                    negate: false,
+                    conditional: neg_conditional,
+                },
+            ]
+        }
+    }
 }
