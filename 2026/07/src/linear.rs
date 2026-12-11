@@ -1,3 +1,5 @@
+use std::hash::Hash;
+
 use crate::coord::Coord;
 use crate::locations::{Relation, RelationID, RelationType};
 
@@ -5,6 +7,12 @@ use crate::locations::{Relation, RelationID, RelationType};
 pub struct Term {
     pub variable: RelationID,
     pub coefficient: f64,
+}
+
+impl Hash for Term {
+    fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
+        self.variable.hash(state);
+    }
 }
 
 impl PartialOrd for Term {
@@ -31,6 +39,12 @@ impl Eq for Term {}
 pub struct Equation {
     pub terms: Vec<Term>,
     pub rhs: Coord,
+}
+
+impl Hash for Equation {
+    fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
+        self.terms.hash(state);
+    }
 }
 
 impl From<Relation> for Equation {
@@ -121,8 +135,9 @@ impl Equation {
         relation_ids
     }
 
-    pub fn uses_variable(&self, id: &RelationID) -> bool {
-        self.get_related_variables().contains(id)
+    pub fn uses_variable(&self, id: impl AsRef<str>) -> bool {
+        let id = id.as_ref().to_owned();
+        self.get_related_variables().contains(&id)
     }
 }
 

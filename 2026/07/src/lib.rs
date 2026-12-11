@@ -5,8 +5,13 @@ mod map;
 
 pub mod file_parser;
 
+use std::collections::VecDeque;
+
+use rustc_hash::FxHashSet;
+
 use crate::file_parser::FileParser;
-use crate::locations::Relation;
+use crate::linear::Equation;
+use crate::locations::{Relation, RelationID};
 use crate::map::{Map, Usefulness};
 
 pub fn solve_pt1(input_file: &str) -> u64 {
@@ -19,6 +24,34 @@ pub fn solve_pt1(input_file: &str) -> u64 {
 }
 
 pub fn solve_pt2(input_file: &str) -> u64 {
+    dbg!(input_file.lines().count());
+    let mut hashset = FxHashSet::<Equation>::default();
+    for line in input_file.lines() {
+        hashset.insert(Relation::from(line).into());
+    }
+    let mut equations = Vec::new();
+    let mut involved_variables = FxHashSet::<RelationID>::default();
+    let mut get_equation_queue = VecDeque::<RelationID>::from(["SHOVEL".into()]);
+    while !get_equation_queue.is_empty() {
+        let curr_id = get_equation_queue.pop_front().unwrap();
+        if involved_variables.replace(curr_id.clone()).is_some() {
+            continue;
+        }
+        for equation in &hashset {
+            if equation.uses_variable(&curr_id) {
+                equations.push(equation);
+                get_equation_queue.extend(equation.get_related_variables());
+            }
+        }
+    }
+    dbg!(equations.len());
+    dbg!(involved_variables.len());
+    // for thing in &hashset {
+    //     if thing.uses_variable("SHOVEL") {
+    //         dbg!(thing);
+    //     }
+    // }
+    2
     // let mut map = Map::default();
     // let mut relations: Vec<Relation> = input_file.lines().map(|l| l.into()).collect::<Vec<_>>();
     // for relation in &relations {
@@ -71,7 +104,6 @@ pub fn solve_pt2(input_file: &str) -> u64 {
     // dbg!(ids.len());
     // dbg!(rules.len());
     // dbg!(rules);
-    1
 }
 
 pub fn solve(input_file: &str) -> (u64, u64) {
@@ -87,33 +119,27 @@ mod tests {
     const ACTUAL_PT1: u64 = 1;
     const ACTUAL_PT2: u64 = 1;
 
-    // #[test]
-    // fn example() {
-    //     let my_file = FileParser::new("data/example.txt");
-    //     let (part_1, part_2) = solve(my_file.get_str());
-    //     assert_eq!(part_1, EXAMPLE_PT1);
-    //     assert_eq!(part_2, EXAMPLE_PT2);
-    // }
-
     #[test]
-    fn example_pts() {
+    fn example_pt1() {
         let my_file = FileParser::new("data/example.txt");
         assert_eq!(solve_pt1(my_file.get_str()), EXAMPLE_PT1);
-        // assert_eq!(solve_pt2(my_file.get_str()), EXAMPLE_PT2);
     }
 
-    // #[test]
-    // fn actual() {
-    //     let my_file = FileParser::new("data/input.txt");
-    //     let (part_1, part_2) = solve(my_file.get_str());
-    //     assert_eq!(part_1, ACTUAL_PT1);
-    //     assert_eq!(part_2, ACTUAL_PT2);
-    // }
-    //
     #[test]
-    fn actual_pts() {
+    fn example_pt2() {
+        let my_file = FileParser::new("data/example.txt");
+        assert_eq!(solve_pt2(my_file.get_str()), EXAMPLE_PT2);
+    }
+
+    #[test]
+    fn actual_pt1() {
         let my_file = FileParser::new("data/input.txt");
         assert_eq!(solve_pt1(my_file.get_str()), ACTUAL_PT1);
+    }
+
+    #[test]
+    fn actual_pt2() {
+        let my_file = FileParser::new("data/input.txt");
         assert_eq!(solve_pt2(my_file.get_str()), ACTUAL_PT2);
     }
 }

@@ -31,5 +31,6 @@ opt-level = "z"
 lto = true
 
 [dependencies]
+nalgebra = "0.34.1"
 rustc-hash = "2.1.4"
 
