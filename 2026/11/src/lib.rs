@@ -1,12 +1,10 @@
 mod instruction;
 
 pub mod file_parser;
+use crate::instruction::conditional::simplify_conditional_vec;
 use crate::{
     file_parser::FileParser,
-    instruction::{
-        Conditional::{self, Between},
-        Instruction,
-    },
+    instruction::{Conditional, Instruction},
 };
 
 pub fn solve_pt1(input_file: &str) -> u64 {
@@ -36,16 +34,16 @@ pub fn solve_pt2(input_file: &str) -> u64 {
         if overall_conditions.is_empty() {
             panic!("RAN OUT OF CONDITIONS!");
         }
-        let mut conditions_at_this_stage = instruction.reverse_instruction(&overall_conditions);
-        conditions_at_this_stage.sort();
-        overall_conditions = conditions_at_this_stage;
+        let conditions_at_this_stage = instruction.reverse_instruction(&overall_conditions);
+        overall_conditions = simplify_conditional_vec(conditions_at_this_stage);
+        // overall_conditions = conditions_at_this_stage;
     }
     let mut count = 0;
     dbg!(&overall_conditions);
     for condition in overall_conditions {
         count += std::ops::Range::from(condition).count();
     }
-    (count + 1) as u64
+    count as u64
 }
 
 pub fn solve(input_file: &str) -> (u64, u64) {

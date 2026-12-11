@@ -1,4 +1,4 @@
-mod conditional;
+pub mod conditional;
 
 use std::ops::Neg;
 

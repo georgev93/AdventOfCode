@@ -32,6 +32,50 @@ impl Conditional {
             Self::NotBetween(low, high) => x <= *low || x >= *high,
         }
     }
+
+    pub fn try_join(&self, other: &Self) -> Option<Self> {
+        match (self, other) {
+            (Self::Between(a_low, a_high), Self::Between(b_low, b_high)) => {
+                let lower_high = a_high.min(b_high);
+                let higher_low = a_low.max(b_low);
+                if lower_high > higher_low {
+                    Some(Self::Between(
+                        a_low.min(b_low).to_owned(),
+                        a_high.max(b_high).to_owned(),
+                    ))
+                } else {
+                    None
+                }
+            }
+            (_, _) => None,
+        }
+    }
+}
+
+pub fn simplify_conditional_vec(mut input_vec: Vec<Conditional>) -> Vec<Conditional> {
+    if input_vec.len() < 2 {
+        return input_vec;
+    }
+    let mut count = 0;
+    while input_vec.len() != count {
+        count = input_vec.len();
+        input_vec.sort();
+        let consolidated_vec = input_vec
+            .windows(2)
+            .rev()
+            .flat_map(|window| {
+                let a = window[0];
+                let b = window[1];
+                let Some(combined_conditional) = a.try_join(&b) else {
+                    return vec![b];
+                };
+                vec![combined_conditional]
+            })
+            .collect::<Vec<Conditional>>();
+        dbg!(&consolidated_vec);
+        input_vec = consolidated_vec;
+    }
+    input_vec
 }
 
 impl From<&str> for Conditional {
@@ -446,5 +490,12 @@ mod tests {
 
         // Spot
         assert_eq!(Between(2384, 2386) + LessThan(2385), []);
+    }
+
+    #[test]
+    fn simplify() {
+        let conds: Vec<Conditional> = vec![2000.into(), 2001.into()];
+        let simplified = simplify_conditional_vec(conds);
+        assert_eq!(simplified, vec![Conditional::Between(1999, 2002)]);
     }
 }
