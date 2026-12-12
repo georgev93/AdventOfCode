@@ -6,6 +6,7 @@ pub mod tile;
 pub mod file_parser;
 use crate::{
     coord::Coord,
+    direction::Direction,
     file_parser::{FileParser, get_sections},
     grid::Room,
     tile::{DOTTILE, OCTTILE, Tile},
@@ -18,8 +19,14 @@ pub fn solve_pt1(input_file: &str) -> u64 {
     for section in sections {
         rooms.extend(Room::from_section(section));
     }
-    dbg!(&rooms[1]);
-    dbg!(&rooms[1].score_from_coord(Coord { x: 0, y: 2 }, direction::Direction::East));
+    'test_scoring: {
+        rooms[1].convert_chars_to_tiles(&tiles);
+        // dbg!(&rooms[1]);
+        dbg!(rooms[1].score_from_coord(Coord { x: 0, y: 2 }, Direction::East));
+        // rooms[1].score_from_coord(Coord { x: 0, y: 2 }, Direction::East);
+    }
+    // dbg!(&rooms[1]);
+    // dbg!(&rooms[1].score_from_coord(Coord { x: 0, y: 2 }, direction::Direction::East));
     // dbg!(rooms);
     1
 }

@@ -7,12 +7,12 @@ use crate::{
 };
 
 #[derive(Debug)]
-pub enum GridType {
+pub enum GridType<'a> {
     Char(Vec<Vec<char>>),
-    Tile(Vec<Vec<&'static Tile>>),
+    Tile(Vec<Vec<&'a Tile>>),
 }
 
-impl GridType {
+impl GridType<'_> {
     pub fn size(&self) -> usize {
         match self {
             Self::Char(x) => x.len(),
@@ -22,14 +22,14 @@ impl GridType {
 }
 
 #[derive(Debug)]
-pub struct Room {
+pub struct Room<'a> {
     name: char,
     is_mundane: bool,
-    grid: GridType,
+    grid: GridType<'a>,
 }
 
-impl Room {
-    pub fn from_section(input: &str) -> [Room; 2] {
+impl<'a> Room<'a> {
+    pub fn from_section(input: &'a str) -> [Room<'a>; 2] {
         let subsections = input.split("\n\n").collect::<Vec<_>>();
         let name: char = subsections[0].as_bytes()[6] as char;
         let recursive_grid = Self::char_grid_from_str(subsections[1]);
@@ -62,6 +62,35 @@ impl Room {
         ret_val
     }
 
+    pub fn convert_chars_to_tiles(&mut self, tile_lookup: &'a [Tile]) {
+        let GridType::Char(char_grid) = &self.grid else {
+            panic!("Tried to convert chars to tiles but this grid is already tiles");
+        };
+        let tile_grid: Vec<Vec<&Tile>> = char_grid
+            .iter()
+            .map(|char_grid_row| {
+                char_grid_row
+                    .iter()
+                    .map(|c| self.tile_ref_from_char(c.to_owned(), tile_lookup))
+                    .collect()
+            })
+            .collect();
+        self.grid = GridType::Tile(tile_grid);
+    }
+
+    fn tile_ref_from_char(&self, c: char, tile_lookup: &'a [Tile]) -> &'a Tile {
+        let mut tile_opt: Option<&Tile> = None;
+        for input_tile in tile_lookup {
+            if input_tile.name == c && input_tile.is_mundane == self.is_mundane {
+                tile_opt = Some(input_tile);
+            }
+        }
+        let Some(tile) = tile_opt else {
+            panic!("Tile not found during lookup!");
+        };
+        tile
+    }
+
     pub fn score_from_coord(&self, start: Coord, in_dir: Direction) -> Vec<Vec<Option<usize>>> {
         let size = self.grid.size();
         let GridType::Tile(tile_grid) = &self.grid else {
@@ -74,22 +103,28 @@ impl Room {
         visit_queue.push_back(start);
         while let Some(last_coord) = visit_queue.pop_front() {
             for dir in WALK_DIRS {
-                let Some(new_coord) = last_coord.checked_direction(dir, size) else {
+                let Some(new_coord) = last_coord.checked_direction(dir, size - 1) else {
                     continue;
                 };
 
-                let new_tile = tile_grid[last_coord.y][last_coord.x];
+                let new_tile = tile_grid[new_coord.y][new_coord.x];
                 let last_tile = tile_grid[last_coord.y][last_coord.x];
+
+                if !new_tile.is_open_edge(&-dir) {
+                    continue;
+                }
                 let (last_tile_in_dir, last_tile_starting_score) =
                     scores_and_dirs[last_coord.y][last_coord.x].unwrap();
 
-                let Some(score) = last_tile.move_cost(&last_tile_in_dir, &dir) else {
+                let Some(score) = last_tile.move_cost(&last_tile_in_dir, &-dir) else {
                     continue;
                 };
-                scores_and_dirs[new_coord.y][new_coord.x] = Some((dir, score));
+                scores_and_dirs[new_coord.y][new_coord.x] =
+                    Some((dir, last_tile_starting_score + score));
                 visit_queue.push_back(new_coord);
             }
         }
+        scores_and_dirs[start.y][start.x] = None;
         scores_and_dirs
             .into_iter()
             .map(|scores_and_dirs_row| {
