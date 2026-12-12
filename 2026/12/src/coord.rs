@@ -83,24 +83,20 @@ impl Coord {
             Direction::East => self.e(),
             Direction::South => self.s(),
             Direction::West => self.w(),
-            Direction::NorthEast => self.ne(),
-            Direction::NorthWest => self.nw(),
-            Direction::SouthEast => self.se(),
-            Direction::SouthWest => self.sw(),
         }
     }
 
     #[allow(clippy::if_same_then_else)]
     pub fn checked_direction(&self, dir: Direction, max: usize) -> Option<Self> {
         use Direction::*;
-        if self.x == 0 && (dir == West || dir == SouthWest || dir == NorthWest) {
+        if self.x == 0 && (dir == West) {
             return None;
-        } else if self.x >= max && (dir == East || dir == SouthEast || dir == NorthEast) {
+        } else if self.x >= max && (dir == East) {
             return None;
         }
-        if self.y == 0 && (dir == North || dir == NorthEast || dir == NorthWest) {
+        if self.y == 0 && (dir == North) {
             return None;
-        } else if self.y >= max && (dir == South || dir == SouthEast || dir == SouthWest) {
+        } else if self.y >= max && (dir == South) {
             return None;
         }
 

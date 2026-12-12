@@ -12,13 +12,9 @@ pub const WALK_DIRS: [Direction; 4] = [
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Direction {
     North,
-    NorthEast,
     East,
-    SouthEast,
     South,
-    SouthWest,
     West,
-    NorthWest,
 }
 
 impl Neg for Direction {
@@ -29,10 +25,6 @@ impl Neg for Direction {
             Self::East => Self::West,
             Self::South => Self::North,
             Self::West => Self::East,
-            Self::NorthEast => Self::SouthWest,
-            Self::NorthWest => Self::SouthEast,
-            Self::SouthEast => Self::NorthWest,
-            Self::SouthWest => Self::NorthEast,
         }
     }
 }
