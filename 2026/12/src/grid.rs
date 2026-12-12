@@ -24,9 +24,9 @@ impl GridType<'_> {
 
 #[derive(Debug)]
 pub struct Room<'a> {
-    name: char,
-    is_mundane: bool,
-    grid: GridType<'a>,
+    pub name: char,
+    pub is_mundane: bool,
+    pub grid: GridType<'a>,
 }
 
 impl<'a> Room<'a> {
@@ -82,7 +82,7 @@ impl<'a> Room<'a> {
     fn tile_ref_from_char(&self, c: char, tile_lookup: &'a [Tile]) -> &'a Tile {
         let mut tile_opt: Option<&Tile> = None;
         for input_tile in tile_lookup {
-            if input_tile.name == c && input_tile.is_mundane == self.is_mundane {
+            if input_tile.name == c {
                 tile_opt = Some(input_tile);
             }
         }
@@ -223,7 +223,6 @@ impl<'a> Room<'a> {
         }
         Tile {
             name: self.name,
-            is_mundane: self.is_mundane,
             move_cost_arr,
             edges,
         }

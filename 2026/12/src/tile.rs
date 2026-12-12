@@ -32,14 +32,12 @@ fn diagonal_fold_array<T: Copy>(input: &mut [Vec<Option<T>>]) {
 #[derive(Debug, Clone)]
 pub struct Tile {
     pub name: char,
-    pub is_mundane: bool,
     pub move_cost_arr: [[Option<usize>; 80]; 80],
     pub edges: [[bool; 20]; 4],
 }
 
 pub const DOTTILE: Tile = Tile {
     name: '.',
-    is_mundane: true,
     move_cost_arr: [[Some(1); 80]; 80],
     edges: [[
         false, false, false, false, false, false, false, false, false, false, true, false, false,
@@ -49,7 +47,6 @@ pub const DOTTILE: Tile = Tile {
 
 pub const OCTTILE: Tile = Tile {
     name: '#',
-    is_mundane: true,
     move_cost_arr: [[None; 80]; 80],
     edges: [[false; 20]; 4],
 };
