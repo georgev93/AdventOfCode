@@ -101,7 +101,7 @@ impl<'a> Room<'a> {
         let mut scores_and_dirs: Vec<Vec<Option<(IncomingEdge, usize)>>> =
             vec![vec![None; size]; size];
         let mut visit_queue: VecDeque<Coord> = VecDeque::new();
-        scores_and_dirs[start.y][start.x] = Some((incoming.to_owned(), 0));
+        scores_and_dirs[start.y][start.x] = Some((incoming.to_owned(), 1));
         visit_queue.push_back(start);
         while let Some(last_coord) = visit_queue.pop_front() {
             for dir in WALK_DIRS {
