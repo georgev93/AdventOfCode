@@ -7,7 +7,7 @@ use crate::{
     tile::{Tile, edge_to_index},
 };
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub enum GridType<'a> {
     Char(Vec<Vec<char>>),
     Tile(Vec<Vec<&'a Tile>>),
@@ -22,7 +22,7 @@ impl GridType<'_> {
     }
 }
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct Room<'a> {
     pub name: char,
     pub is_mundane: bool,

@@ -24,15 +24,21 @@ pub fn solve_pt1(input_file: &str) -> u64 {
         rooms.extend(Room::from_section(section));
     }
     for room in rooms.iter_mut().filter(|r| r.is_mundane) {
-        room.convert_chars_to_tiles(&basic_tiles);
-        mundane_tiles.push(room.make_into_tile());
+        let mut room_clone = room.clone();
+        room_clone.convert_chars_to_tiles(&basic_tiles);
+        mundane_tiles.push(room_clone.make_into_tile());
     }
     for room in rooms.iter_mut().filter(|r| !r.is_mundane) {
-        room.convert_chars_to_tiles(&mundane_tiles);
-        recursed_tiles.push(room.make_into_tile());
+        let mut room_clone = room.clone();
+        room_clone.convert_chars_to_tiles(&mundane_tiles);
+        recursed_tiles.push(room_clone.make_into_tile());
     }
-    'test_scoring: {
-        dbg!(&recursed_tiles);
+    let t_room = rooms.iter().find(|r| r.name == 'T').unwrap();
+    for _ in 0..5 {
+        let mut t_room_clone = t_room.clone();
+        t_room_clone.convert_chars_to_tiles(&recursed_tiles);
+        // let current_tiles = t_room.make
+        // for
     }
     1
 }
