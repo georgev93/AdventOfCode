@@ -3,7 +3,7 @@ use std::collections::{self, VecDeque};
 use crate::{
     coord::Coord,
     direction::{Direction, WALK_DIRS},
-    edge::EdgeScores,
+    edge::{EdgeScores, IncomingEdge},
     tile::Tile,
 };
 
@@ -92,15 +92,16 @@ impl<'a> Room<'a> {
         tile
     }
 
-    pub fn score_from_coord(&self, start: Coord, in_dir: Direction) -> Vec<EdgeScores> {
+    pub fn scores_from_edge(&self, incoming: &IncomingEdge) -> Vec<EdgeScores> {
         let size = self.grid.size();
+        let start: Coord = incoming.as_coord(size);
         let GridType::Tile(tile_grid) = &self.grid else {
             panic!("Grid score was attempted before converted to tiles!");
         };
         let mut scores_and_dirs: Vec<Vec<Option<(Direction, usize)>>> =
             vec![vec![None; size]; size];
         let mut visit_queue: VecDeque<Coord> = VecDeque::new();
-        scores_and_dirs[start.y][start.x] = Some((in_dir, 0));
+        scores_and_dirs[start.y][start.x] = Some((incoming.dir, 0));
         visit_queue.push_back(start);
         while let Some(last_coord) = visit_queue.pop_front() {
             for dir in WALK_DIRS {
@@ -111,17 +112,17 @@ impl<'a> Room<'a> {
                 let new_tile = tile_grid[new_coord.y][new_coord.x];
                 let last_tile = tile_grid[last_coord.y][last_coord.x];
 
-                if !new_tile.is_open_edge(&-dir) {
+                if !new_tile.is_open_edge(&dir) {
                     continue;
                 }
                 let (last_tile_in_dir, last_tile_starting_score) =
                     scores_and_dirs[last_coord.y][last_coord.x].unwrap();
 
-                let Some(score) = last_tile.move_cost(&last_tile_in_dir, &-dir) else {
+                let Some(score) = last_tile.move_cost(&last_tile_in_dir, &dir) else {
                     continue;
                 };
                 scores_and_dirs[new_coord.y][new_coord.x] =
-                    Some((dir, last_tile_starting_score + score));
+                    Some((-dir, last_tile_starting_score + score));
                 visit_queue.push_back(new_coord);
             }
         }

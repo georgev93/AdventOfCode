@@ -8,6 +8,7 @@ pub mod file_parser;
 use crate::{
     coord::Coord,
     direction::Direction,
+    edge::IncomingEdge,
     file_parser::{FileParser, get_sections},
     grid::Room,
     tile::{DOTTILE, OCTTILE, Tile},
@@ -23,7 +24,7 @@ pub fn solve_pt1(input_file: &str) -> u64 {
     'test_scoring: {
         rooms[1].convert_chars_to_tiles(&tiles);
         // dbg!(&rooms[1]);
-        dbg!(rooms[1].score_from_coord(Coord { x: 0, y: 2 }, Direction::East));
+        dbg!(rooms[1].scores_from_edge(&IncomingEdge::new(Direction::North, 2)));
         // rooms[1].score_from_coord(Coord { x: 0, y: 2 }, Direction::East);
     }
     // dbg!(&rooms[1]);
