@@ -14,17 +14,17 @@ pub struct Tile {
 pub const DOTTILE: Tile = Tile {
     name: '.',
     is_mundane: true,
-    move_cost_arr: [Some(1), Some(1), Some(1), Some(1), Some(1), Some(1)],
+    move_cost_arr: [Some(1); 6],
 };
 
 pub const OCTTILE: Tile = Tile {
     name: '#',
     is_mundane: true,
-    move_cost_arr: [None, None, None, None, None, None],
+    move_cost_arr: [None; 6],
 };
 
 impl Tile {
-    fn move_cost(&self, input: &Direction, output: &Direction) -> Option<usize> {
+    pub fn move_cost(&self, input: &Direction, output: &Direction) -> Option<usize> {
         use Direction::*;
         if input == output {
             return None;
