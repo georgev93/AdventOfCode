@@ -18,7 +18,7 @@ pub fn solve_pt1(input_file: &str) -> u64 {
     let sections = get_sections(input_file);
     let mut rooms = vec![];
     let mut basic_tiles: Vec<Tile> = vec![DOTTILE, OCTTILE];
-    let mut mundane_tiles: Vec<Tile> = vec![];
+    let mut mundane_tiles: Vec<Tile> = vec![DOTTILE, OCTTILE];
     let mut recursed_tiles: Vec<Tile> = vec![];
     for section in sections {
         rooms.extend(Room::from_section(section));
@@ -33,13 +33,27 @@ pub fn solve_pt1(input_file: &str) -> u64 {
         room_clone.convert_chars_to_tiles(&mundane_tiles);
         recursed_tiles.push(room_clone.make_into_tile());
     }
-    let t_room = rooms.iter().find(|r| r.name == 'T').unwrap();
-    for _ in 0..5 {
-        let mut t_room_clone = t_room.clone();
-        t_room_clone.convert_chars_to_tiles(&recursed_tiles);
-        // let current_tiles = t_room.make
-        // for
-    }
+    let mut last_tiles = recursed_tiles.clone();
+    // dbg!(&mundane_tiles.iter().map(|t| t.name).collect::<String>());
+    // dbg!(&last_tiles.iter().map(|t| t.name).collect::<String>());
+    // for _ in 0..1 {
+    //     let mut local_tiles: Vec<Tile> = vec![];
+    //     for room in rooms.iter().filter(|r| !r.is_mundane) {
+    //         let mut room_clone = room.clone();
+    //         room_clone.convert_chars_to_tiles(&last_tiles);
+    //         local_tiles.push(room_clone.make_into_tile());
+    //     }
+    //     last_tiles = local_tiles;
+    // }
+    let mut t_room = rooms
+        .iter()
+        .find(|r| r.name == 'T' && !r.is_mundane)
+        .unwrap()
+        .clone();
+    t_room.convert_chars_to_tiles(&last_tiles);
+    let t_tile = t_room.make_into_tile();
+    dbg!(t_tile);
+
     1
 }
 
