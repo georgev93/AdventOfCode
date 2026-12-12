@@ -17,15 +17,15 @@ use crate::{
 pub fn solve_pt1(input_file: &str) -> u64 {
     let sections = get_sections(input_file);
     let mut rooms = vec![];
-    let mut tiles: Vec<Tile> = vec![DOTTILE, OCTTILE];
+    let mut mundane_tiles: Vec<Tile> = vec![DOTTILE, OCTTILE];
     for section in sections {
         rooms.extend(Room::from_section(section));
     }
     'test_scoring: {
-        rooms[1].convert_chars_to_tiles(&tiles);
-        // dbg!(&rooms[1]);
-        dbg!(rooms[1].scores_from_edge(&IncomingEdge::new(Direction::North, 2)));
-        // rooms[1].score_from_coord(Coord { x: 0, y: 2 }, Direction::East);
+        rooms[1].convert_chars_to_tiles(&mundane_tiles);
+        // dbg!(rooms[1].scores_from_edge(&IncomingEdge::new(Direction::North, 2)));
+        let test_tile = rooms[1].make_into_tile();
+        dbg!(&test_tile);
     }
     // dbg!(&rooms[1]);
     // dbg!(&rooms[1].score_from_coord(Coord { x: 0, y: 2 }, direction::Direction::East));

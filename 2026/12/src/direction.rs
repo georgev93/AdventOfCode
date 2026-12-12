@@ -17,6 +17,35 @@ pub enum Direction {
     West,
 }
 
+impl From<&Direction> for usize {
+    fn from(value: &Direction) -> Self {
+        match value {
+            Direction::North => 0,
+            Direction::East => 1,
+            Direction::South => 2,
+            Direction::West => 3,
+        }
+    }
+}
+
+impl From<Direction> for usize {
+    fn from(value: Direction) -> Self {
+        (&value).into()
+    }
+}
+
+impl From<usize> for Direction {
+    fn from(value: usize) -> Self {
+        match value {
+            0 => Direction::North,
+            1 => Direction::East,
+            2 => Direction::South,
+            3 => Direction::West,
+            _ => panic!("Tried to convert weird number to direction"),
+        }
+    }
+}
+
 impl Neg for Direction {
     type Output = Self;
     fn neg(self) -> Self::Output {

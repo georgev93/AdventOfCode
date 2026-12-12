@@ -9,27 +9,12 @@ use crate::{
 
 use super::grid::Room;
 
-fn edge_to_index(dir: &Direction, offset: usize) -> usize {
-    let mut index = offset;
-    index += match dir {
-        Direction::North => 0,
-        Direction::East => 20,
-        Direction::South => 40,
-        Direction::West => 60,
-    };
-    index
+pub fn edge_to_index(dir: &Direction, offset: usize) -> usize {
+    (usize::from(dir) * 20) + offset
 }
 
-fn index_to_edge(index: usize) -> (Direction, usize) {
-    let direction = match index / 20 {
-        0 => Direction::North,
-        1 => Direction::East,
-        2 => Direction::South,
-        3 => Direction::West,
-        _ => panic!("Weirdly high index in tile"),
-    };
-    let offset = index % 20;
-    (direction, offset)
+pub fn index_to_edge(index: usize) -> (Direction, usize) {
+    ((index / 20).into(), index % 20)
 }
 
 #[allow(clippy::needless_range_loop)]
@@ -81,13 +66,7 @@ impl Tile {
     }
 
     pub fn is_valid_input(&self, input_edge: &IncomingEdge) -> bool {
-        let dir_index = match input_edge.dir {
-            Direction::North => 0,
-            Direction::East => 1,
-            Direction::South => 2,
-            Direction::West => 3,
-        };
-        self.edges[dir_index][input_edge.offset]
+        self.edges[usize::from(input_edge.dir)][input_edge.offset]
     }
 
     pub fn is_valid_output(&self, output_edge: &OutgoingEdge) -> bool {
@@ -99,15 +78,9 @@ impl Tile {
     }
 
     pub fn get_valid_conns_for_dir(&self, input_dir: Direction) -> Vec<usize> {
-        let dir_index = match input_dir {
-            Direction::North => 0,
-            Direction::East => 1,
-            Direction::South => 2,
-            Direction::West => 3,
-        };
         let mut output = Vec::with_capacity(20);
         for i in 0..20 {
-            if self.edges[dir_index][i] {
+            if self.edges[usize::from(input_dir)][i] {
                 output.push(i);
             }
         }

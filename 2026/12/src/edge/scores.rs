@@ -1,4 +1,4 @@
-use crate::direction::Direction;
+use crate::{direction::Direction, edge::IncomingEdge};
 
 #[derive(Debug, Clone)]
 pub struct EdgeScores {
@@ -15,5 +15,15 @@ impl EdgeScores {
 impl EdgeScores {
     pub fn new(dir: Direction, scores: Vec<Option<usize>>) -> Self {
         Self { dir, scores }
+    }
+
+    pub fn as_incoming_edges(&self) -> Vec<(IncomingEdge, usize)> {
+        let mut ret_val = vec![];
+        for (offset, &score) in self.scores.iter().enumerate() {
+            if let Some(score) = score {
+                ret_val.push((IncomingEdge::new(self.dir, offset), score));
+            }
+        }
+        ret_val
     }
 }

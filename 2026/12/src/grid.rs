@@ -4,7 +4,7 @@ use crate::{
     coord::Coord,
     direction::{Direction, WALK_DIRS},
     edge::{EdgeScores, IncomingEdge, OutgoingEdge},
-    tile::Tile,
+    tile::{Tile, edge_to_index},
 };
 
 #[derive(Debug)]
@@ -167,5 +167,65 @@ impl<'a> Room<'a> {
             },
         ];
         output.into_iter().filter(|es| !es.is_empty()).collect()
+    }
+
+    pub fn make_into_tile(&self) -> Tile {
+        let GridType::Tile(grid) = &self.grid else {
+            panic!("Tried to make a char grid into a tile");
+        };
+        let size = grid.len();
+        // TODO: BIG ASSUMPTION. Once you zoom out enough the smaller connections don't matter?
+        let mut north_edge_iter = grid
+            .first()
+            .unwrap()
+            .iter()
+            .map(|t| !t.get_valid_conns_for_dir(Direction::North).is_empty());
+        let mut east_edge_iter = grid
+            .iter()
+            .map(|row| row.last().unwrap())
+            .map(|t| !t.get_valid_conns_for_dir(Direction::East).is_empty());
+        let mut south_edge_iter = grid
+            .iter()
+            .map(|row| row.first().unwrap())
+            .map(|t| !t.get_valid_conns_for_dir(Direction::South).is_empty());
+        let mut west_edge_iter = grid
+            .first()
+            .unwrap()
+            .iter()
+            .map(|t| !t.get_valid_conns_for_dir(Direction::West).is_empty());
+        let edges: [[bool; 20]; 4] = [
+            std::array::from_fn(|_| north_edge_iter.next().unwrap_or(false)),
+            std::array::from_fn(|_| east_edge_iter.next().unwrap_or(false)),
+            std::array::from_fn(|_| south_edge_iter.next().unwrap_or(false)),
+            std::array::from_fn(|_| west_edge_iter.next().unwrap_or(false)),
+        ];
+        let mut move_cost_arr: [[Option<usize>; 80]; 80] = [[None; 80]; 80];
+        for (dir_idx, edge) in edges.iter().enumerate() {
+            for (connection_offset, is_valid) in edge.iter().enumerate() {
+                if !is_valid {
+                    continue;
+                }
+                let incoming_edge = IncomingEdge::new(dir_idx.into(), connection_offset);
+                let incoming_edge_idx = edge_to_index(&dir_idx.into(), connection_offset);
+                if move_cost_arr[incoming_edge_idx].iter().any(|x| x.is_some()) {
+                    continue;
+                }
+                let scored_edges = self.scores_from_edge(&incoming_edge);
+                for scored_edge in scored_edges {
+                    for (edge, score) in scored_edge.as_incoming_edges() {
+                        let conn1_idx = edge_to_index(&incoming_edge.dir, incoming_edge.offset);
+                        let conn2_idx = edge_to_index(&edge.dir, edge.offset);
+                        move_cost_arr[conn1_idx][conn2_idx] = Some(score);
+                        move_cost_arr[conn2_idx][conn1_idx] = Some(score);
+                    }
+                }
+            }
+        }
+        Tile {
+            name: self.name,
+            is_mundane: self.is_mundane,
+            move_cost_arr,
+            edges,
+        }
     }
 }
