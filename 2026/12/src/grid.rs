@@ -3,6 +3,7 @@ use std::collections::{self, VecDeque};
 use crate::{
     coord::Coord,
     direction::{Direction, WALK_DIRS},
+    edge::EdgeScores,
     tile::Tile,
 };
 
@@ -91,7 +92,7 @@ impl<'a> Room<'a> {
         tile
     }
 
-    pub fn score_from_coord(&self, start: Coord, in_dir: Direction) -> Vec<Vec<Option<usize>>> {
+    pub fn score_from_coord(&self, start: Coord, in_dir: Direction) -> Vec<EdgeScores> {
         let size = self.grid.size();
         let GridType::Tile(tile_grid) = &self.grid else {
             panic!("Grid score was attempted before converted to tiles!");
@@ -125,14 +126,40 @@ impl<'a> Room<'a> {
             }
         }
         scores_and_dirs[start.y][start.x] = None;
-        scores_and_dirs
-            .into_iter()
-            .map(|scores_and_dirs_row| {
-                scores_and_dirs_row
-                    .into_iter()
-                    .map(|score_and_dir_opt| score_and_dir_opt.map(|(_, score)| score))
-                    .collect()
-            })
-            .collect()
+        let output = [
+            EdgeScores {
+                dir: Direction::North,
+                scores: scores_and_dirs
+                    .first()
+                    .unwrap()
+                    .iter()
+                    .map(|inner| inner.map(|(_, score)| score))
+                    .collect(),
+            },
+            EdgeScores {
+                dir: Direction::East,
+                scores: scores_and_dirs
+                    .iter()
+                    .map(|row| row.last().unwrap().map(|(_, score)| score))
+                    .collect(),
+            },
+            EdgeScores {
+                dir: Direction::South,
+                scores: scores_and_dirs
+                    .last()
+                    .unwrap()
+                    .iter()
+                    .map(|inner| inner.map(|(_, score)| score))
+                    .collect(),
+            },
+            EdgeScores {
+                dir: Direction::West,
+                scores: scores_and_dirs
+                    .iter()
+                    .map(|row| row.first().unwrap().map(|(_, score)| score))
+                    .collect(),
+            },
+        ];
+        output.into_iter().filter(|es| !es.is_empty()).collect()
     }
 }

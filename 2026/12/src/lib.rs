@@ -1,5 +1,6 @@
 pub mod coord;
 pub mod direction;
+pub mod edge;
 pub mod grid;
 pub mod tile;
 
