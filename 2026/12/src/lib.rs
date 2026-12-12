@@ -7,11 +7,13 @@ pub mod file_parser;
 use crate::{
     file_parser::{FileParser, get_sections},
     grid::Room,
+    tile::{DOTTILE, OCTTILE, Tile},
 };
 
 pub fn solve_pt1(input_file: &str) -> u64 {
     let sections = get_sections(input_file);
     let mut rooms = vec![];
+    let mut tiles: Vec<Tile> = vec![DOTTILE, OCTTILE];
     for section in sections {
         rooms.extend(Room::from_section(section));
     }

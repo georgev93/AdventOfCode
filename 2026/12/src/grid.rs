@@ -3,7 +3,7 @@ use crate::tile::Tile;
 #[derive(Debug)]
 pub enum GridType {
     Char(Vec<Vec<char>>),
-    Tile(Vec<Vec<Box<dyn Tile>>>),
+    Tile(Vec<Vec<&'static Tile>>),
 }
 
 #[derive(Debug)]
@@ -46,4 +46,8 @@ impl Room {
         }
         ret_val
     }
+
+    // fn get_as_tile(&self) -> Tile {
+    //
+    // }
 }
