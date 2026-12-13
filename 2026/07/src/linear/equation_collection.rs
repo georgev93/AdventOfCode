@@ -98,4 +98,29 @@ impl EquationCollection {
             pivot_col += 1;
         }
     }
+
+    pub fn perform_back_substitution(&mut self) -> Vec<(RelationID, Coord)> {
+        // Thanks again Michael Kraemer!
+        let mut var_values: Vec<FloatCoord> = vec![FloatCoord::default(); self.term_count()];
+        for (eq_idx, matrix_row) in self.matrix.iter().enumerate().rev() {
+            let first_nonzero_column = matrix_row
+                .iter()
+                .position(|c| c.abs() < 0.000_000_1)
+                .unwrap();
+            let mut sum = self.rhs[eq_idx];
+            for column in first_nonzero_column..self.term_count() {
+                let coeficient = matrix_row[column];
+                if coeficient.abs() < 0.000_000_1 {
+                    sum -= var_values[column] * coeficient;
+                }
+            }
+            var_values[first_nonzero_column] = sum / matrix_row[first_nonzero_column]
+        }
+        var_values
+            .into_iter()
+            .map(Coord::from)
+            .zip(self.term_lookup.clone())
+            .map(|(a, b)| (b, a))
+            .collect()
+    }
 }

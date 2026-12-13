@@ -1,4 +1,4 @@
-use std::ops::{Mul, Sub, SubAssign};
+use std::ops::{Div, Mul, Sub, SubAssign};
 
 use crate::coord::Coord;
 
@@ -32,6 +32,16 @@ impl Mul<f64> for FloatCoord {
         FloatCoord {
             x: self.x * rhs,
             y: self.y * rhs,
+        }
+    }
+}
+
+impl Div<f64> for FloatCoord {
+    type Output = FloatCoord;
+    fn div(self, rhs: f64) -> Self::Output {
+        Self {
+            x: self.x / rhs,
+            y: self.y / rhs,
         }
     }
 }
