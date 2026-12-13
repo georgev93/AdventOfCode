@@ -8,7 +8,7 @@ pub mod file_parser;
 use crate::{
     coord::Coord,
     direction::Direction,
-    edge::IncomingEdge,
+    edge::{ExteriorEdge, InteriorEdge},
     file_parser::{FileParser, get_sections},
     grid::Room,
     tile::{DOTTILE, OCTTILE, Tile},
@@ -23,17 +23,47 @@ pub fn solve_pt1(input_file: &str) -> u64 {
     for section in sections {
         rooms.extend(Room::from_section(section));
     }
-    for room in rooms.iter_mut().filter(|r| r.is_mundane) {
-        let mut room_clone = room.clone();
-        room_clone.convert_chars_to_tiles(&basic_tiles);
-        mundane_tiles.push(room_clone.make_into_tile());
+    // for room in rooms.iter_mut().filter(|r| r.is_mundane) {
+    //     let mut room_clone = room.clone();
+    //     room_clone.convert_chars_to_tiles(&basic_tiles);
+    //     mundane_tiles.push(room_clone.make_into_tile());
+    // }
+    {
+        let mut little_t_mundane = rooms
+            .iter()
+            .find(|r| r.name == 'T' && r.is_mundane)
+            .unwrap()
+            .clone();
+        little_t_mundane.convert_chars_to_tiles(&mundane_tiles);
+        let ltm_tile = little_t_mundane.make_into_tile();
+        dbg!(ltm_tile);
+
+        // let ltm_tile = mundane_tiles.iter().find(|t| t.name == 't').unwrap();
+        // let ltm_tile = mundane_tiles.iter().find(|t| t.name == 't').unwrap();
+        // dbg!(ltm_tile.get_move_cost(
+        //     &InteriorEdge {
+        //         dir: Direction::North,
+        //     },
+        //     &InteriorEdge {
+        //         dir: Direction::East,
+        //     }
+        // ));
+        // let mut little_t_mundane = rooms
+        //     .iter()
+        //     .find(|r| r.name == 'T' && !r.is_mundane)
+        //     .unwrap()
+        //     .clone();
+        // little_t_mundane.convert_chars_to_tiles(&mundane_tiles);
+        // let ltm_tile = little_t_mundane.make_into_tile();
+        // dbg!(ltm_tile);
     }
-    for room in rooms.iter_mut().filter(|r| !r.is_mundane) {
-        let mut room_clone = room.clone();
-        room_clone.convert_chars_to_tiles(&mundane_tiles);
-        recursed_tiles.push(room_clone.make_into_tile());
-    }
-    let mut last_tiles = recursed_tiles.clone();
+    // for room in rooms.iter_mut().filter(|r| !r.is_mundane) {
+    //     let mut room_clone = room.clone();
+    //     room_clone.convert_chars_to_tiles(&mundane_tiles);
+    //     recursed_tiles.push(room_clone.make_into_tile());
+    // }
+    dbg!("AAAAAA");
+    // let mut last_tiles = recursed_tiles.clone();
     // dbg!(&mundane_tiles.iter().map(|t| t.name).collect::<String>());
     // dbg!(&last_tiles.iter().map(|t| t.name).collect::<String>());
     // for _ in 0..1 {
@@ -45,14 +75,6 @@ pub fn solve_pt1(input_file: &str) -> u64 {
     //     }
     //     last_tiles = local_tiles;
     // }
-    let mut t_room = rooms
-        .iter()
-        .find(|r| r.name == 'T' && !r.is_mundane)
-        .unwrap()
-        .clone();
-    t_room.convert_chars_to_tiles(&last_tiles);
-    let t_tile = t_room.make_into_tile();
-    dbg!(t_tile);
 
     1
 }
