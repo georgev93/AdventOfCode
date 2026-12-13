@@ -49,7 +49,11 @@ impl From<&[Equation]> for EquationCollection {
                 term_hashset.insert(var_name);
             }
         }
-        let term_list = term_hashset.into_iter().collect::<Vec<RelationID>>();
+        let mut term_list = term_hashset.into_iter().collect::<Vec<RelationID>>();
+        if term_list.contains(&"X".to_owned()) {
+            term_list.retain(|a| a != &"X".to_owned());
+            term_list.insert(0, "X".to_owned());
+        }
         let term_hashmap = term_list
             .iter()
             .enumerate()
@@ -91,30 +95,30 @@ impl EquationCollection {
         let mut pivot_col = 0;
 
         while pivot_row < self.eq_count() && pivot_col < self.term_count() {
-            let (curr_row, biggest_coeficient_in_curr_column) = self
+            let Some((curr_row, biggest_coeficient_in_curr_column)) = self
                 .matrix
                 .iter()
                 .enumerate()
+                .skip(pivot_row)
                 .map(|(idx, v)| (idx, v[pivot_col]))
-                .max_by(|(_, a), (_, b)| a.abs().total_cmp(&b.abs()))
-                .unwrap();
-            if biggest_coeficient_in_curr_column.abs() < 0.000_000_1 {
+                .find(|(idx, c)| c.abs() > 0.000_000_1)
+            else {
                 pivot_col += 1;
                 continue;
-            }
+            };
             let curr_coeficient = biggest_coeficient_in_curr_column;
 
             self.matrix.swap(pivot_row, curr_row);
             self.rhs.swap(pivot_row, curr_row);
 
             for lower_row in (pivot_row + 1)..self.eq_count() {
-                let lower_coeficient = &mut self.matrix[lower_row][pivot_col];
+                let lower_coeficient = self.matrix[lower_row][pivot_col];
                 if lower_coeficient.abs() < 0.000_000_1 {
                     continue;
                 }
 
-                let factor = *lower_coeficient / curr_coeficient;
-                *lower_coeficient = 0.0;
+                let factor = lower_coeficient / curr_coeficient;
+                self.matrix[lower_row][pivot_col] = 0.0;
 
                 for later_col in (pivot_col + 1)..self.term_count() {
                     self.matrix[lower_row][later_col] -= factor * self.matrix[pivot_row][later_col];
