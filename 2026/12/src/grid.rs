@@ -136,8 +136,10 @@ impl<'a> Room<'a> {
             }
         }
 
-        // dbg!(incoming);
-        // dbg!(&scores_and_dirs);
+        // if self.name == 'T' && !self.is_mundane {
+        //     dbg!(incoming);
+        //     dbg!(&scores_and_dirs);
+        // }
         scores_and_dirs[start.y][start.x] = EdgeScores::new_empty();
         let mut grid_as_tile_scores = EdgeScores::<InteriorEdge>::new_empty();
         for dir in WALK_DIRS

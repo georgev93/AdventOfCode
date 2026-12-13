@@ -23,60 +23,41 @@ pub fn solve_pt1(input_file: &str) -> u64 {
     for section in sections {
         rooms.extend(Room::from_section(section));
     }
-    // for room in rooms.iter_mut().filter(|r| r.is_mundane) {
-    //     let mut room_clone = room.clone();
-    //     room_clone.convert_chars_to_tiles(&basic_tiles);
-    //     mundane_tiles.push(room_clone.make_into_tile());
-    // }
-    {
-        let mut little_t_mundane = rooms
-            .iter()
-            .find(|r| r.name == 'T' && r.is_mundane)
-            .unwrap()
-            .clone();
-        little_t_mundane.convert_chars_to_tiles(&mundane_tiles);
-        let ltm_tile = little_t_mundane.make_into_tile();
-        dbg!(ltm_tile);
-
-        // let ltm_tile = mundane_tiles.iter().find(|t| t.name == 't').unwrap();
-        // let ltm_tile = mundane_tiles.iter().find(|t| t.name == 't').unwrap();
-        // dbg!(ltm_tile.get_move_cost(
-        //     &InteriorEdge {
-        //         dir: Direction::North,
-        //     },
-        //     &InteriorEdge {
-        //         dir: Direction::East,
-        //     }
-        // ));
-        // let mut little_t_mundane = rooms
-        //     .iter()
-        //     .find(|r| r.name == 'T' && !r.is_mundane)
-        //     .unwrap()
-        //     .clone();
-        // little_t_mundane.convert_chars_to_tiles(&mundane_tiles);
-        // let ltm_tile = little_t_mundane.make_into_tile();
-        // dbg!(ltm_tile);
+    for room in rooms.iter_mut().filter(|r| r.is_mundane) {
+        let mut room_clone = room.clone();
+        room_clone.convert_chars_to_tiles(&basic_tiles);
+        mundane_tiles.push(room_clone.make_into_tile());
     }
-    // for room in rooms.iter_mut().filter(|r| !r.is_mundane) {
-    //     let mut room_clone = room.clone();
-    //     room_clone.convert_chars_to_tiles(&mundane_tiles);
-    //     recursed_tiles.push(room_clone.make_into_tile());
-    // }
-    dbg!("AAAAAA");
-    // let mut last_tiles = recursed_tiles.clone();
+    for room in rooms.iter_mut().filter(|r| !r.is_mundane) {
+        let mut room_clone = room.clone();
+        room_clone.convert_chars_to_tiles(&mundane_tiles);
+        recursed_tiles.push(room_clone.make_into_tile());
+    }
+    let mut last_tiles = recursed_tiles.clone();
     // dbg!(&mundane_tiles.iter().map(|t| t.name).collect::<String>());
     // dbg!(&last_tiles.iter().map(|t| t.name).collect::<String>());
-    // for _ in 0..1 {
-    //     let mut local_tiles: Vec<Tile> = vec![];
-    //     for room in rooms.iter().filter(|r| !r.is_mundane) {
-    //         let mut room_clone = room.clone();
-    //         room_clone.convert_chars_to_tiles(&last_tiles);
-    //         local_tiles.push(room_clone.make_into_tile());
-    //     }
-    //     last_tiles = local_tiles;
-    // }
+    for _ in 0..8 {
+        let mut local_tiles: Vec<Tile> = vec![];
+        for room in rooms.iter().filter(|r| !r.is_mundane) {
+            let mut room_clone = room.clone();
+            room_clone.convert_chars_to_tiles(&last_tiles);
+            local_tiles.push(room_clone.make_into_tile());
+        }
+        last_tiles = local_tiles;
+    }
+    let big_t_tile = last_tiles.iter().find(|t| t.name == 'T').unwrap();
 
-    1
+    (big_t_tile
+        .get_move_cost(
+            &InteriorEdge {
+                dir: Direction::West,
+            },
+            &InteriorEdge {
+                dir: Direction::East,
+            },
+        )
+        .unwrap()
+        - 1) as u64
 }
 
 pub fn solve_pt2(input_file: &str) -> u64 {
@@ -91,9 +72,9 @@ pub fn solve(input_file: &str) -> (u64, u64) {
 mod tests {
     use super::*;
 
-    const EXAMPLE_PT1: u64 = 0;
+    const EXAMPLE_PT1: u64 = 19472200;
     const EXAMPLE_PT2: u64 = 0;
-    const ACTUAL_PT1: u64 = 0;
+    const ACTUAL_PT1: u64 = 19472200;
     const ACTUAL_PT2: u64 = 0;
 
     #[test]
@@ -106,7 +87,7 @@ mod tests {
     #[test]
     fn actual_pts() {
         let my_file = FileParser::new("data/input.txt");
-        // assert_eq!(solve_pt1(my_file.get_str()), ACTUAL_PT1);
+        assert_eq!(solve_pt1(my_file.get_str()), ACTUAL_PT1);
         // assert_eq!(solve_pt2(my_file.get_str()), ACTUAL_PT2);
     }
 }
