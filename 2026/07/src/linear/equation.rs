@@ -5,13 +5,13 @@ use crate::locations::{Relation, RelationID, RelationType};
 
 #[derive(Debug, Clone)]
 pub struct Term {
-    pub variable: RelationID,
+    pub name: RelationID,
     pub coefficient: f64,
 }
 
 impl Hash for Term {
     fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
-        self.variable.hash(state);
+        self.name.hash(state);
     }
 }
 
@@ -23,13 +23,13 @@ impl PartialOrd for Term {
 
 impl Ord for Term {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
-        self.variable.cmp(&other.variable)
+        self.name.cmp(&other.name)
     }
 }
 
 impl PartialEq for Term {
     fn eq(&self, other: &Self) -> bool {
-        self.variable == other.variable
+        self.name == other.name
     }
 }
 
@@ -54,7 +54,7 @@ impl From<Relation> for Equation {
             // z is Absolute(c) --> z = c
             RelationType::Absolute(c) => {
                 terms.push(Term {
-                    variable: value.id,
+                    name: value.id,
                     coefficient: 1.0,
                 });
                 Self { terms, rhs: c }
@@ -64,15 +64,15 @@ impl From<Relation> for Equation {
             //    0.5x + 0.5y - z = 0
             RelationType::Between(a, b) => {
                 terms.push(Term {
-                    variable: a,
+                    name: a,
                     coefficient: 0.5,
                 });
                 terms.push(Term {
-                    variable: b,
+                    name: b,
                     coefficient: 0.5,
                 });
                 terms.push(Term {
-                    variable: value.id,
+                    name: value.id,
                     coefficient: -1.0,
                 });
                 terms.sort();
@@ -86,11 +86,11 @@ impl From<Relation> for Equation {
             //     x - z = c
             RelationType::DistanceFrom(a, d) => {
                 terms.push(Term {
-                    variable: a,
+                    name: a,
                     coefficient: 1.0,
                 });
                 terms.push(Term {
-                    variable: value.id,
+                    name: value.id,
                     coefficient: -1.0,
                 });
                 terms.sort();
@@ -105,15 +105,15 @@ impl From<Relation> for Equation {
             //         0.5x + 0.5z - y = 0, so "z is DoubleDist(x, y)" is "y is Between(x, z)"
             RelationType::DoubleDist(a, b) => {
                 terms.push(Term {
-                    variable: a,
+                    name: a,
                     coefficient: 0.5,
                 });
                 terms.push(Term {
-                    variable: b,
+                    name: b,
                     coefficient: 0.5,
                 });
                 terms.push(Term {
-                    variable: value.id,
+                    name: value.id,
                     coefficient: -1.0,
                 });
                 terms.sort();
@@ -130,7 +130,7 @@ impl Equation {
     pub fn get_related_variables(&self) -> Vec<RelationID> {
         let mut relation_ids: Vec<RelationID> = Vec::new();
         for term in &self.terms {
-            relation_ids.push(term.variable.clone());
+            relation_ids.push(term.name.clone());
         }
         relation_ids
     }
@@ -152,7 +152,7 @@ mod tests {
             abs_rule,
             Equation {
                 terms: vec![Term {
-                    variable: "A".into(),
+                    name: "A".into(),
                     coefficient: 1.0
                 }],
                 rhs: Coord { x: 3, y: 4 }
@@ -168,15 +168,15 @@ mod tests {
             Equation {
                 terms: vec![
                     Term {
-                        variable: "B".into(),
+                        name: "B".into(),
                         coefficient: 0.5
                     },
                     Term {
-                        variable: "D".into(),
+                        name: "D".into(),
                         coefficient: -1.0
                     },
                     Term {
-                        variable: "E".into(),
+                        name: "E".into(),
                         coefficient: 0.5
                     }
                 ],
@@ -197,15 +197,15 @@ mod tests {
             Equation {
                 terms: vec![
                     Term {
-                        variable: "B".into(),
+                        name: "B".into(),
                         coefficient: 0.5
                     },
                     Term {
-                        variable: "D".into(),
+                        name: "D".into(),
                         coefficient: -1.0
                     },
                     Term {
-                        variable: "E".into(),
+                        name: "E".into(),
                         coefficient: 0.5
                     }
                 ],
@@ -223,11 +223,11 @@ mod tests {
             Equation {
                 terms: vec![
                     Term {
-                        variable: "A".into(),
+                        name: "A".into(),
                         coefficient: 0.5
                     },
                     Term {
-                        variable: "B".into(),
+                        name: "B".into(),
                         coefficient: 0.5
                     }
                 ],

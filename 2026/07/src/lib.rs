@@ -11,6 +11,7 @@ use rustc_hash::FxHashSet;
 
 use crate::file_parser::FileParser;
 use crate::linear::equation::Equation;
+use crate::linear::equation_collection::EquationCollection;
 use crate::locations::{Relation, RelationID};
 use crate::map::{Map, Usefulness};
 
@@ -48,9 +49,11 @@ pub fn solve_pt2(input_file: &str) -> u64 {
     // }
 
     let involved_equations = get_equations_related_to(&equations, "X");
-    dbg!(&involved_equations);
+    let mut eq_collection = EquationCollection::from(involved_equations.as_slice());
+    eq_collection.gaussian_elimination();
+    dbg!(&eq_collection.matrix[0]);
+    // dbg!(eq_collection);
 
-    dbg!(&involved_equations.len());
     // dbg!(equations.len());
     // for thing in &hashset {
     //     if thing.uses_variable("SHOVEL") {

@@ -1,0 +1,101 @@
+use rustc_hash::{FxHashMap, FxHashSet};
+
+use crate::coord::Coord;
+use crate::coord::float_coord::FloatCoord;
+use crate::linear::equation::{Equation, Term};
+use crate::locations::RelationID;
+
+#[derive(Debug, Default)]
+pub struct EquationCollection {
+    pub matrix: Vec<Vec<f64>>,
+    pub rhs: Vec<FloatCoord>,
+    pub term_lookup: Vec<RelationID>,
+}
+
+impl From<&[Equation]> for EquationCollection {
+    fn from(equations: &[Equation]) -> Self {
+        let mut term_hashset = FxHashSet::default();
+        for equation in equations {
+            for var_name in equation.get_related_variables() {
+                term_hashset.insert(var_name);
+            }
+        }
+        let term_list = term_hashset.into_iter().collect::<Vec<RelationID>>();
+        let term_hashmap = term_list
+            .iter()
+            .enumerate()
+            .map(|(idx, value)| (value, idx))
+            .collect::<FxHashMap<&RelationID, usize>>();
+
+        let mut matrix = vec![vec![0.0; term_list.len()]; equations.len()];
+        let mut rhs = vec![FloatCoord::default(); equations.len()];
+        for (equation_idx, equation) in equations.iter().enumerate() {
+            for term in &equation.terms {
+                let term_idx = term_hashmap
+                    .get(&term.name)
+                    .expect("term hashmap should contain the name of this term");
+                matrix[equation_idx][*term_idx] = term.coefficient;
+            }
+            rhs[equation_idx] = equation.rhs.into();
+        }
+
+        Self {
+            matrix,
+            rhs,
+            term_lookup: term_list,
+        }
+    }
+}
+
+impl EquationCollection {
+    fn eq_count(&self) -> usize {
+        self.rhs.len()
+    }
+
+    fn term_count(&self) -> usize {
+        self.term_lookup.len()
+    }
+
+    pub fn gaussian_elimination(&mut self) {
+        // Thanks Michael Kraemer! Glory be.
+        let mut pivot_row = 0;
+        let mut pivot_col = 0;
+
+        while pivot_row < self.eq_count() && pivot_col < self.term_count() {
+            let (curr_row, biggest_coeficient_in_curr_column) = self
+                .matrix
+                .iter()
+                .enumerate()
+                .map(|(idx, v)| (idx, v[pivot_col]))
+                .max_by(|(_, a), (_, b)| a.abs().total_cmp(&b.abs()))
+                .unwrap();
+            if biggest_coeficient_in_curr_column.abs() < 0.000_000_1 {
+                pivot_col += 1;
+                continue;
+            }
+            let curr_coeficient = biggest_coeficient_in_curr_column;
+
+            self.matrix.swap(pivot_row, curr_row);
+            self.rhs.swap(pivot_row, curr_row);
+
+            for lower_row in (pivot_row + 1)..self.eq_count() {
+                let lower_coeficient = &mut self.matrix[lower_row][pivot_col];
+                if lower_coeficient.abs() < 0.000_000_1 {
+                    continue;
+                }
+
+                let factor = *lower_coeficient / curr_coeficient;
+                *lower_coeficient = 0.0;
+
+                for later_col in (pivot_col + 1)..self.term_count() {
+                    self.matrix[lower_row][later_col] -= factor * self.matrix[pivot_row][later_col];
+                }
+                let new_rhs = self.rhs[lower_row] - self.rhs[pivot_row] * factor;
+                self.rhs[lower_row] = new_rhs;
+            }
+
+            pivot_row += 1;
+            pivot_col += 1;
+        }
+    }
+}
