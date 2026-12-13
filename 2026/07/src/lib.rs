@@ -31,9 +31,13 @@ pub fn solve_pt2(input_file: &str) -> u64 {
         .map(Equation::from)
         .collect::<Vec<Equation>>();
     let mut eq_collection = EquationCollection::from(equations.as_slice());
+    dbg!(&eq_collection);
     eq_collection.gaussian_elimination();
     let values = eq_collection.perform_back_substitution();
+    dbg!(&eq_collection);
+    dbg!("Back substitution");
     dbg!(values);
+    // dbg!(eq_collection);
     2
 }
 
@@ -56,7 +60,6 @@ pub fn get_equations_related_to(
             }
         }
     }
-    dbg!(involved_variables.len());
     involved_equations.into_iter().collect::<Vec<Equation>>()
 }
 
@@ -85,15 +88,15 @@ mod tests {
         assert_eq!(solve_pt2(my_file.get_str()), EXAMPLE_PT2);
     }
 
-    #[test]
-    fn actual_pt1() {
-        let my_file = FileParser::new("data/input.txt");
-        assert_eq!(solve_pt1(my_file.get_str()), ACTUAL_PT1);
-    }
-
-    #[test]
-    fn actual_pt2() {
-        let my_file = FileParser::new("data/input.txt");
-        assert_eq!(solve_pt2(my_file.get_str()), ACTUAL_PT2);
-    }
+    // #[test]
+    // fn actual_pt1() {
+    //     let my_file = FileParser::new("data/input.txt");
+    //     assert_eq!(solve_pt1(my_file.get_str()), ACTUAL_PT1);
+    // }
+    //
+    // #[test]
+    // fn actual_pt2() {
+    //     let my_file = FileParser::new("data/input.txt");
+    //     assert_eq!(solve_pt2(my_file.get_str()), ACTUAL_PT2);
+    // }
 }

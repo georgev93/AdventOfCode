@@ -1,3 +1,5 @@
+use std::fmt::Debug;
+
 use rustc_hash::{FxHashMap, FxHashSet};
 
 use crate::coord::Coord;
@@ -5,11 +7,38 @@ use crate::coord::float_coord::FloatCoord;
 use crate::linear::equation::{Equation, Term};
 use crate::locations::RelationID;
 
-#[derive(Debug, Default)]
+#[derive(Default)]
 pub struct EquationCollection {
     pub matrix: Vec<Vec<f64>>,
     pub rhs: Vec<FloatCoord>,
     pub term_lookup: Vec<RelationID>,
+}
+
+impl Debug for EquationCollection {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let max_term_width = self
+            .term_lookup
+            .iter()
+            .max_by(|a, b| a.len().cmp(&b.len()))
+            .unwrap()
+            .len();
+        let term_width = max_term_width;
+        let coeficient_width = term_width;
+        writeln!(f, "Matrix: ")?;
+        for term in &self.term_lookup {
+            write!(f, "{:>term_width$}  ", term)?;
+        }
+        writeln!(f)?;
+        for (i, row) in self.matrix.iter().enumerate() {
+            for element in row {
+                write!(f, "{:coeficient_width$}, ", element)?;
+            }
+            write!(f, " = {}", self.rhs[i])?;
+
+            writeln!(f)?;
+        }
+        Ok(())
+    }
 }
 
 impl From<&[Equation]> for EquationCollection {
@@ -105,12 +134,12 @@ impl EquationCollection {
         for (eq_idx, matrix_row) in self.matrix.iter().enumerate().rev() {
             let first_nonzero_column = matrix_row
                 .iter()
-                .position(|c| c.abs() < 0.000_000_1)
+                .position(|c| c.abs() > 0.000_000_1)
                 .unwrap();
             let mut sum = self.rhs[eq_idx];
             for column in first_nonzero_column..self.term_count() {
                 let coeficient = matrix_row[column];
-                if coeficient.abs() < 0.000_000_1 {
+                if coeficient.abs() > 0.000_000_1 {
                     sum -= var_values[column] * coeficient;
                 }
             }

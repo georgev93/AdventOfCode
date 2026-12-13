@@ -1,4 +1,7 @@
-use std::ops::{Div, Mul, Sub, SubAssign};
+use std::{
+    fmt::Display,
+    ops::{Div, Mul, Sub, SubAssign},
+};
 
 use crate::coord::Coord;
 
@@ -6,6 +9,12 @@ use crate::coord::Coord;
 pub struct FloatCoord {
     pub x: f64,
     pub y: f64,
+}
+
+impl Display for FloatCoord {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "( {}, {} )", self.x, self.y)
+    }
 }
 
 impl From<Coord> for FloatCoord {

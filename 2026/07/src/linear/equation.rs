@@ -87,11 +87,11 @@ impl From<Relation> for Equation {
             RelationType::DistanceFrom(a, d) => {
                 terms.push(Term {
                     name: a,
-                    coefficient: 1.0,
+                    coefficient: -1.0,
                 });
                 terms.push(Term {
                     name: value.id,
-                    coefficient: -1.0,
+                    coefficient: 1.0,
                 });
                 terms.sort();
                 Self {
