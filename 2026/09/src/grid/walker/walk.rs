@@ -74,11 +74,11 @@ impl Walker<'_> {
         }
     }
 
-    pub fn get_tile(&mut self, coord: &Coord) -> char {
+    pub fn get_tile(&self, coord: &Coord) -> char {
         self.visited[coord.y][coord.x].unwrap_or(self.grid.map[coord.y][coord.x])
     }
 
-    pub fn get_curr_tile(&mut self) -> char {
+    pub fn get_curr_tile(&self) -> char {
         self.get_tile(&self.pos.to_owned())
     }
 

@@ -1,10 +1,12 @@
 mod instantiation;
+mod scoring;
 mod walk;
 
 use crate::{coord::Coord, direction::Direction};
 
 use super::Grid;
 
+#[derive(Debug)]
 pub struct Walker<'a> {
     grid: &'a Grid,
     visited: Vec<Vec<Option<char>>>,
