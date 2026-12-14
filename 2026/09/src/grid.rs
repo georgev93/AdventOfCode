@@ -7,6 +7,7 @@ use rustc_hash::FxHashSet;
 
 use crate::coord::Coord;
 use crate::possibility::{Possibilities, Possibility};
+pub use walker::Walker;
 
 #[derive(Clone)]
 pub struct Grid {

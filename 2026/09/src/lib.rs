@@ -4,7 +4,7 @@ mod grid;
 mod possibility;
 
 pub mod file_parser;
-use crate::grid::Grid;
+use crate::grid::{Grid, Walker};
 
 pub fn solve_pt1(input_file: &str) -> u64 {
     let mut grid = Grid::from(input_file);
@@ -13,6 +13,10 @@ pub fn solve_pt1(input_file: &str) -> u64 {
 }
 
 pub fn solve_pt2(input_file: &str) -> u64 {
+    let mut grid = Grid::from(input_file);
+    grid.deduce();
+    let mut walker = Walker::from(&grid);
+    walker.walk_until_end();
     0
 }
 
