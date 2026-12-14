@@ -8,7 +8,7 @@ impl<T: AsRef<str>> From<T> for Grid {
         let mut burnt = FxHashSet::<Coord>::default();
         let map = value
             .as_ref()
-            .trim_ascii_end()
+            .trim_ascii()
             .lines()
             .map(|l| l.chars().collect::<Vec<char>>())
             .collect::<Vec<_>>();

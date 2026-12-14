@@ -1,4 +1,5 @@
 mod instantiation;
+mod loop_walker;
 mod scoring;
 pub mod tile;
 mod walker;
