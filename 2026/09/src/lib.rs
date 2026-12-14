@@ -17,7 +17,6 @@ pub fn solve_pt2(input_file: &str) -> u64 {
     grid.deduce();
     let mut walker = Walker::from(&grid);
     walker.walk_until_end();
-    walker.print();
     walker.score()
 }
 
@@ -56,6 +55,12 @@ mod tests {
         assert_eq!(solve_pt2(my_file.get_str()), EXAMPLE_1_PT2);
     }
 
+    #[test]
+    fn example_3_pt2() {
+        let my_file = FileParser::new("data/example3.txt");
+        assert_eq!(solve_pt2(my_file.get_str()), EXAMPLE_3_PT2);
+    }
+
     // #[test]
     // fn example_3_pt2() {
     //     let my_file = FileParser::new("data/example3.txt");
@@ -71,9 +76,14 @@ mod tests {
     // }
 
     #[test]
-    fn actual_pts() {
+    fn actual_pt1() {
         let my_file = FileParser::new("data/input.txt");
         assert_eq!(solve_pt1(my_file.get_str()), ACTUAL_PT1);
-        // assert_eq!(solve_pt2(my_file.get_str()), ACTUAL_PT2);
+    }
+
+    #[test]
+    fn actual_pt2() {
+        let my_file = FileParser::new("data/input.txt");
+        assert_eq!(solve_pt2(my_file.get_str()), ACTUAL_PT2);
     }
 }

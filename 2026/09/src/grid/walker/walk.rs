@@ -7,14 +7,24 @@ impl Walker<'_> {
         if self.remaining == 0 {
             return false;
         }
+        if self.visited[self.pos.y][self.pos.x].is_some() {
+            return false;
+        }
         let curr_char = self.get_curr_tile();
         let possible_coords_and_dirs = Direction::options(&curr_char)
             .into_iter()
             .filter(|dir| dir != &-self.last_dir)
             .filter_map(|dir| {
                 self.pos
-                    .checked_direction(dir.to_owned(), self.visited.len())
+                    .checked_direction(dir.to_owned(), self.visited.len() - 1)
                     .map(|new_coord| (dir, new_coord))
+            })
+            .collect::<Vec<(Direction, Coord)>>();
+
+        let possible_coords_and_dirs = possible_coords_and_dirs
+            .into_iter()
+            .filter(|(dir, new_coord)| {
+                is_valid_direction_for_char(&-(*dir), self.get_tile(new_coord))
             })
             .collect::<Vec<(Direction, Coord)>>();
 
@@ -22,7 +32,8 @@ impl Walker<'_> {
             0 => return false,
             1 => {
                 let (new_dir, new_coord) = possible_coords_and_dirs[0];
-                self.set_curr_tile_from_grid();
+                let decided_char = char_from_dirs(&-self.last_dir, &new_dir);
+                self.set_curr_tile(decided_char);
                 self.path.push((self.pos, self.last_dir));
                 self.pos = new_coord;
                 self.last_dir = new_dir;
@@ -54,14 +65,14 @@ impl Walker<'_> {
             self.remaining += 1;
             self.clear_curr_tile();
         }
-        let new_char = char_from_dirs(&-self.last_dir, &alt_direction);
         let new_coord = self.pos.direction(alt_direction);
+        let new_char = char_from_dirs(&-self.last_dir, &alt_direction);
         self.set_curr_tile(new_char);
         self.path.push((self.pos, self.last_dir));
         self.pos = new_coord;
         self.last_dir = alt_direction;
         self.remaining -= 1;
-        false
+        true
     }
 
     pub fn walk_until_end(&mut self) {
@@ -108,41 +119,7 @@ impl Walker<'_> {
         let curr_pos = self.pos.to_owned();
         self.clear_tile(&curr_pos);
     }
-
-    // fn directions_that_would_work(&self, dirs: &[Direction]) -> Vec<Direction> {
-    //     let mut possible_coords_with_dir: Vec<(Coord, Direction)> = Vec::new();
-    //     for &dir in dirs {
-    //         if let Some(coord) = self.pos.checked_direction(dir, self.grid.size) {
-    //             possible_coords_with_dir.push((coord, dir));
-    //         }
-    //     }
-    //     possible_coords_with_dir.iter().filter_map(|(c, d)| {
-    //         let viable_dirs = Direction::options(&self.grid.map[c.y][c.x]);
-    //         None
-    //     });
-    //     vec![]
-    // }
-
-    // fn blocked_itself(&self, coord: Coord) -> bool {
-    //     use Direction::*;
-    //     let directions = vec![North, East, South, West]
-    //         .into_iter()
-    //         .filter(|&d| d != -self.last_dir)
-    //         .map(|d| {
-    //             coord
-    //                 .checked_direction(d, self.grid.size)
-    //                 .map(|c| !self.visited[c.y][c.x])
-    //                 .unwrap_or(false)
-    //         })
-    //         .collect::<Vec<bool>>();
-    //     false
-    // }
 }
-
-// fn is_grouped(v: &[bool]) -> bool {
-//     let n = v.len();
-//     (0..n).filter(|&i| v[i] != v[(i + 1) % n]).count() <= 2
-// }
 
 #[cfg(test)]
 mod tests {}

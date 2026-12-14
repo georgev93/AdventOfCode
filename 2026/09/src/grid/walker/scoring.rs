@@ -15,9 +15,23 @@ impl Walker<'_> {
             let mut out_string = String::new();
             for (x, c) in line.iter().enumerate() {
                 // out_string += &String::from(self.get_tile(&Coord { x, y }));
-                out_string += &String::from(self.visited[y][x].unwrap_or(' '));
+
+                // out_string += &String::from(self.visited[y][x].unwrap_or(' '));
+
+                // if self.pos.y == y && self.pos.x == x {
+                //     out_string += "*";
+                // } else {
+                //     out_string += &String::from(self.get_tile(&Coord { x, y }));
+                // }
+
+                if self.pos.y == y && self.pos.x == x {
+                    out_string += "*";
+                } else {
+                    out_string += &String::from(self.visited[y][x].unwrap_or(' '));
+                }
             }
             println!("{}", out_string);
         }
+        println!();
     }
 }

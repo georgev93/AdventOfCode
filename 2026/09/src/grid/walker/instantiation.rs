@@ -34,7 +34,7 @@ impl<'a> From<&'a Grid> for Walker<'a> {
         Walker {
             grid: value,
             pos: starting_coord,
-            last_dir: starting_direction,
+            last_dir: -starting_direction,
             path: Vec::with_capacity(remaining),
             visited,
             remaining,
