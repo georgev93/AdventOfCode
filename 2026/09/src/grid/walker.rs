@@ -7,11 +7,12 @@ use super::Grid;
 
 pub struct Walker<'a> {
     grid: &'a Grid,
-    visited: Vec<Vec<bool>>,
+    visited: Vec<Vec<Option<char>>>,
+    path: Vec<(Coord, Direction)>,
     pos: Coord,
     last_dir: Direction,
     remaining: usize,
-    decisions: Vec<Coord>,
+    alternate_paths: Vec<(usize, Direction)>,
 }
 
 fn visit(visited_map: &mut [Vec<bool>], coord: Coord) -> bool {

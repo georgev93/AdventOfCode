@@ -1,34 +1,84 @@
 use super::Walker;
+use crate::grid::tile::*;
 use crate::{coord::Coord, direction::Direction};
 
 impl Walker<'_> {
     pub fn walk(&mut self) -> bool {
-        let curr_char = self.grid.map[self.pos.y][self.pos.y];
-        let directions = Direction::options(self.grid.map[self.pos.y][self.pos.y]);
-        if directions.len() == 2 {
-            let direction = if directions[0] == -self.last_dir {
-                directions[1]
-            } else {
-                directions[0]
-            };
-            let new_coord = self.pos.direction(direction);
-            self.remaining -= 1;
-        }
-        false
-    }
+        let curr_char = self.get_curr_tile();
+        let possible_coords_and_dirs = Direction::options(&curr_char)
+            .into_iter()
+            .filter(|dir| dir != &-self.last_dir)
+            .filter_map(|dir| {
+                self.pos
+                    .checked_direction(dir.to_owned(), self.visited.len())
+                    .map(|new_coord| (dir, new_coord))
+            })
+            .collect::<Vec<(Direction, Coord)>>();
 
-    fn directions_that_would_work(&self, dirs: &[Direction]) -> Vec<Direction> {
-        let mut possible_coords_with_dir: Vec<(Coord, Direction)> = Vec::new();
-        for &dir in dirs {
-            if let Some(coord) = self.pos.checked_direction(dir, self.grid.size) {
-                possible_coords_with_dir.push((coord, dir));
+        match possible_coords_and_dirs.len() {
+            0 => return false,
+            1 => {
+                let (new_dir, new_coord) = possible_coords_and_dirs[0];
+                self.set_curr_tile_from_grid();
+                self.path.push((self.pos, self.last_dir));
+                self.pos = new_coord;
+                self.last_dir = new_dir;
+            }
+            n => {
+                for (possible_dir, _) in possible_coords_and_dirs {
+                    self.alternate_paths.push((self.remaining, possible_dir));
+                }
+                let (_, new_dir) = self.alternate_paths.pop().unwrap();
+                let new_coord = self.pos.direction(new_dir);
+                let possible_char = char_from_dirs(&-self.last_dir, &new_dir);
+                self.set_curr_tile(possible_char);
+                self.path.push((self.pos, self.last_dir));
+                self.pos = new_coord;
+                self.last_dir = new_dir;
             }
         }
-        possible_coords_with_dir.iter().filter_map(|(c, d)| {
-            let viable_dirs = Direction::options(c);
-        })
-        vec![]
+        true
     }
+
+    pub fn get_tile(&mut self, coord: &Coord) -> char {
+        self.visited[coord.y][coord.x].unwrap_or(self.grid.map[coord.y][coord.x])
+    }
+
+    pub fn get_curr_tile(&mut self) -> char {
+        self.get_tile(&self.pos.to_owned())
+    }
+
+    pub fn set_tile(&mut self, coord: &Coord, value: char) {
+        self.visited[coord.y][coord.x] = Some(value);
+    }
+
+    pub fn set_tile_from_grid(&mut self, coord: &Coord) {
+        let tile_value = self.get_tile(coord);
+        self.set_tile(coord, tile_value);
+    }
+
+    pub fn set_curr_tile(&mut self, value: char) {
+        self.set_tile(&self.pos.to_owned(), value);
+    }
+
+    pub fn set_curr_tile_from_grid(&mut self) {
+        let tile_value = self.get_curr_tile();
+        self.set_curr_tile(tile_value);
+    }
+
+    // fn directions_that_would_work(&self, dirs: &[Direction]) -> Vec<Direction> {
+    //     let mut possible_coords_with_dir: Vec<(Coord, Direction)> = Vec::new();
+    //     for &dir in dirs {
+    //         if let Some(coord) = self.pos.checked_direction(dir, self.grid.size) {
+    //             possible_coords_with_dir.push((coord, dir));
+    //         }
+    //     }
+    //     possible_coords_with_dir.iter().filter_map(|(c, d)| {
+    //         let viable_dirs = Direction::options(&self.grid.map[c.y][c.x]);
+    //         None
+    //     });
+    //     vec![]
+    // }
 
     // fn blocked_itself(&self, coord: Coord) -> bool {
     //     use Direction::*;

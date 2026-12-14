@@ -1,6 +1,6 @@
 use std::ops::Neg;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Direction {
     North,
     NorthEast,
@@ -29,7 +29,7 @@ impl Neg for Direction {
 }
 
 impl Direction {
-    pub fn options(c: char) -> Vec<Direction> {
+    pub fn options(c: &char) -> Vec<Direction> {
         match c {
             '.' => vec![Self::North, Self::East, Self::South, Self::West],
             '#' => vec![],

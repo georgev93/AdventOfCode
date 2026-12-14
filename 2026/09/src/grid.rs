@@ -1,5 +1,6 @@
 mod instantiation;
 mod scoring;
+pub mod tile;
 mod walker;
 
 use rustc_hash::FxHashSet;

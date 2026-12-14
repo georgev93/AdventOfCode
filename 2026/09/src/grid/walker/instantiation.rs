@@ -14,7 +14,7 @@ impl<'a> From<&'a Grid> for Walker<'a> {
                         let map_value = value.map[y][x];
                         if map_value != '.' && map_value != '#' {
                             starting_coord = Coord { x, y };
-                            starting_direction = Direction::options(map_value)[0];
+                            starting_direction = Direction::options(&map_value)[0];
                             break 'outer;
                         }
                     }
@@ -30,14 +30,15 @@ impl<'a> From<&'a Grid> for Walker<'a> {
                 }
             }
         }
-        let visited = vec![vec![false; value.size]; value.size];
+        let visited = vec![vec![None; value.size]; value.size];
         Walker {
             grid: value,
             pos: starting_coord,
             last_dir: starting_direction,
+            path: Vec::with_capacity(remaining),
             visited,
             remaining,
-            decisions: vec![],
+            alternate_paths: vec![],
         }
     }
 }
