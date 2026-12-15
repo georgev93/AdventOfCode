@@ -1,4 +1,4 @@
-use crate::direction::Direction;
+use crate::{direction::Direction, grid::tile::char_from_dirs};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Possibility {
@@ -45,6 +45,20 @@ impl Possibilities {
             ret_val.push(Direction::West);
         }
         ret_val
+    }
+
+    pub fn possible_chars_with_dirs(&self, input_dir: Direction) -> Vec<(char, Direction)> {
+        let possible_dirs = self.possible_directions();
+        debug_assert!(possible_dirs.contains(&input_dir));
+        let possible_output_dirs = possible_dirs
+            .into_iter()
+            .filter(|dir| dir != &-input_dir)
+            .collect::<Vec<_>>();
+        let mut char_dir_combos = vec![];
+        for dir in possible_output_dirs {
+            char_dir_combos.push((char_from_dirs(&dir, &-input_dir), dir));
+        }
+        char_dir_combos
     }
 
     pub fn get_char_opt(&self) -> Option<char> {

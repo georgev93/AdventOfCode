@@ -1,3 +1,4 @@
+mod deduce_lookahead;
 mod instantiation;
 mod loop_walker;
 mod scoring;
@@ -7,6 +8,7 @@ mod walker;
 use rustc_hash::FxHashSet;
 
 use crate::coord::Coord;
+use crate::direction::Direction;
 use crate::possibility::{Possibilities, Possibility};
 pub use walker::Walker;
 
@@ -42,45 +44,45 @@ impl std::fmt::Debug for Grid {
 }
 
 impl Grid {
-    fn get_possibilities(&self, x: usize, y: usize) -> Option<Possibilities> {
-        let curr_char = self.map[y][x];
+    fn get_possibilities(&self, coord: Coord) -> Option<Possibilities> {
+        let curr_char = self.map[coord.y][coord.x];
         if curr_char != '.' {
             return None;
         }
-        let north_possibility: Possibility = if y == 0 {
+        let north_possibility: Possibility = if coord.y == 0 {
             Possibility::No
         } else {
-            match self.map[y - 1][x] {
+            match self.map[coord.y - 1][coord.x] {
                 '|' | '7' | 'F' => Possibility::Must,
                 '.' => Possibility::Maybe,
                 '#' | '-' | 'L' | 'J' => Possibility::No,
                 other => panic!("Other char encountered: {other}"),
             }
         };
-        let west_possibility: Possibility = if x == 0 {
+        let west_possibility: Possibility = if coord.x == 0 {
             Possibility::No
         } else {
-            match self.map[y][x - 1] {
+            match self.map[coord.y][coord.x - 1] {
                 '-' | 'L' | 'F' => Possibility::Must,
                 '.' => Possibility::Maybe,
                 '#' | '|' | '7' | 'J' => Possibility::No,
                 other => panic!("Other char encountered: {other}"),
             }
         };
-        let south_possibility: Possibility = if y >= self.size - 1 {
+        let south_possibility: Possibility = if coord.y >= self.size - 1 {
             Possibility::No
         } else {
-            match self.map[y + 1][x] {
+            match self.map[coord.y + 1][coord.x] {
                 '|' | 'L' | 'J' => Possibility::Must,
                 '.' => Possibility::Maybe,
                 '#' | '-' | '7' | 'F' => Possibility::No,
                 other => panic!("Other char encountered: {other}"),
             }
         };
-        let east_possibility: Possibility = if x >= self.size - 1 {
+        let east_possibility: Possibility = if coord.x >= self.size - 1 {
             Possibility::No
         } else {
-            match self.map[y][x + 1] {
+            match self.map[coord.y][coord.x + 1] {
                 '-' | '7' | 'J' => Possibility::Must,
                 '.' => Possibility::Maybe,
                 '#' | '|' | 'F' | 'L' => Possibility::No,
@@ -95,38 +97,62 @@ impl Grid {
         })
     }
 
-    fn evaluate_tile(&mut self, x: usize, y: usize) -> bool {
-        use Possibility::*;
-        let Some(possibilities) = self.get_possibilities(x, y) else {
+    fn evaluate_tile(&mut self, coord: Coord) -> bool {
+        let Some(possibilities) = self.get_possibilities(coord) else {
             return false;
         };
-        let new_char: Option<char> = possibilities.get_char_opt();
-        let Some(new_char) = new_char else {
+        let Some(new_char) = possibilities.get_char_opt() else {
             return false;
         };
-        if possibilities.n != Possibility::No && self.burnt.contains(&Coord { x, y: y - 1 }) {
-            self.needs_connection.insert(Coord { x, y: y - 1 });
-        }
-        if possibilities.e != Possibility::No && self.burnt.contains(&Coord { x: x + 1, y }) {
-            self.needs_connection.insert(Coord { x: x + 1, y });
-        }
-        if possibilities.s != Possibility::No && self.burnt.contains(&Coord { x, y: y + 1 }) {
-            self.needs_connection.insert(Coord { x, y: y + 1 });
-        }
-        if possibilities.w != Possibility::No && self.burnt.contains(&Coord { x: x - 1, y }) {
-            self.needs_connection.insert(Coord { x: x - 1, y });
-        }
-        self.map[y][x] = new_char;
-        self.burnt.remove(&Coord { x, y });
-        self.needs_connection.remove(&Coord { x, y });
+        self.assess_if_neighbors_need_connection(coord, possibilities);
+        self.set_tile(coord, new_char);
         true
+    }
+
+    fn assess_if_neighbors_need_connection(&mut self, coord: Coord, possibilities: Possibilities) {
+        if let Some(north_coord) = coord.checked_direction(Direction::North, self.size - 1)
+            && possibilities.n != Possibility::No
+            && self.burnt.contains(&north_coord)
+        {
+            self.needs_connection.insert(north_coord);
+        }
+        if let Some(east_coord) = coord.checked_direction(Direction::East, self.size - 1)
+            && possibilities.e != Possibility::No
+            && self.burnt.contains(&east_coord)
+        {
+            self.needs_connection.insert(east_coord);
+        }
+        if let Some(south_coord) = coord.checked_direction(Direction::South, self.size - 1)
+            && possibilities.s != Possibility::No
+            && self.burnt.contains(&south_coord)
+        {
+            self.needs_connection.insert(south_coord);
+        }
+        if let Some(west_coord) = coord.checked_direction(Direction::West, self.size - 1)
+            && possibilities.w != Possibility::No
+            && self.burnt.contains(&west_coord)
+        {
+            self.needs_connection.insert(west_coord);
+        }
+    }
+
+    fn set_tile(&mut self, coord: Coord, c: char) {
+        self.map[coord.y][coord.x] = c;
+        self.burnt.remove(&coord);
+        self.needs_connection.remove(&coord);
+    }
+
+    fn clear_tile(&mut self, coord: Coord) {
+        self.map[coord.y][coord.x] = '.';
+        self.burnt.insert(coord.clone());
+        self.needs_connection.insert(coord);
     }
 
     pub fn deduce_once(&mut self) -> bool {
         let mut ret_val = false;
         let needs_connection_clone = self.needs_connection.clone();
         for coord in needs_connection_clone {
-            ret_val |= self.evaluate_tile(coord.x, coord.y);
+            ret_val |= self.evaluate_tile(coord);
         }
         ret_val
     }

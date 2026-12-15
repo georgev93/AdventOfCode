@@ -30,7 +30,7 @@ impl<T: AsRef<str>> From<T> for Grid {
 
         let mut needs_connection = FxHashSet::default();
         for coord in burnt {
-            if let Some(possibilities) = ret_val.get_possibilities(coord.x, coord.y)
+            if let Some(possibilities) = ret_val.get_possibilities(coord)
                 && possibilities.connection_needed()
             {
                 needs_connection.insert(coord);
