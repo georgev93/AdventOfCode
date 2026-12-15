@@ -161,6 +161,22 @@ impl Grid {
     pub fn deduce(&mut self) {
         while self.deduce_once() {}
     }
+
+    pub fn deduce_lookahead_all(&mut self) -> bool {
+        let mut ret_val = false;
+        let needs_connection_clone = self.needs_connection.clone();
+        for coord in needs_connection_clone {
+            for dir in [
+                Direction::North,
+                Direction::East,
+                Direction::South,
+                Direction::West,
+            ] {
+                ret_val |= self.deduce_lookahead(coord, dir);
+            }
+        }
+        ret_val
+    }
 }
 
 #[cfg(test)]
