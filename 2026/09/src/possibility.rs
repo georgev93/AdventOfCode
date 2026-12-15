@@ -74,4 +74,54 @@ impl Possibilities {
             (_, _, _, _) => None,
         }
     }
+
+    pub fn to_char_vec(&self) -> Vec<char> {
+        use Possibility::*;
+        if let Some(single_char) = self.get_char_opt() {
+            return vec![single_char];
+        }
+
+        let dir_possibilities = [
+            (Direction::North, &self.n),
+            (Direction::East, &self.e),
+            (Direction::South, &self.s),
+            (Direction::West, &self.w),
+        ];
+
+        if let Some(single_must_dir) = dir_possibilities
+            .iter()
+            .find(|(_, p)| p == &&Possibility::Must)
+            .map(|&(d, _)| d)
+        {
+            let mut ret_vec = Vec::with_capacity(3);
+            dir_possibilities.iter().for_each(|&(d, p)| {
+                if p == &Possibility::Maybe {
+                    ret_vec.push(char_from_dirs(&single_must_dir, &d));
+                }
+            });
+            return ret_vec;
+        }
+
+        if let Some(single_must_dir) = dir_possibilities
+            .iter()
+            .find(|(_, p)| p == &&Possibility::No)
+            .map(|&(d, _)| d)
+        {
+            return dir_possibilities
+                .iter()
+                .filter_map(|&(d, p)| {
+                    if p == &Possibility::Maybe {
+                        Some(d)
+                    } else {
+                        None
+                    }
+                })
+                .collect::<Vec<_>>()
+                .windows(2)
+                .map(|dir_window| char_from_dirs(&dir_window[0], &dir_window[1]))
+                .collect();
+        }
+
+        vec!['L', '|', '7', 'F', '-', 'J']
+    }
 }
