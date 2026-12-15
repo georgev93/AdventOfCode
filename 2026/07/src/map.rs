@@ -121,7 +121,6 @@ impl Map {
         visited: Vec<String>,
     ) -> Option<Vec<Relation>> {
         let id = id.as_ref();
-        dbg!(&id);
         let current = self.get_mut(id)?;
         if visited.contains(&id.to_owned()) {
             return Some(vec![]);
@@ -256,9 +255,6 @@ impl Map {
                 .iter()
                 .all(|id| !involved_id_hashset.contains(id))
             {
-                dbg!(curr_involved_ids);
-                dbg!("REMOVING");
-                dbg!(&key);
                 self.0.remove(key);
             }
         }
@@ -273,7 +269,6 @@ impl Map {
                 .into_iter()
                 .all(|id| self.0.contains_key(&id))
             {
-                dbg!(relation_id);
                 hashset.insert(relation_id.clone());
             }
         }
@@ -302,28 +297,13 @@ impl Map {
     }
 
     pub fn find_x(&mut self) -> bool {
-        // self.remove_junk();
-        // for _ in 0..10 {
-        //     if !self.invert_bad_relations() {
-        //         dbg!(" YOU DID IT!!!");
-        //     }
-        // }
         let mut hashset = FxHashSet::<Coord>::default();
         for id in self.0.keys() {
             if let Some(id) = self.resolve_and_get(id, vec![]) {
                 hashset.insert(id);
             }
         }
-        // for value in self.0.values() {
-        //     let value = unsafe { (*value.get()).clone() };
-        //     if let RelationType::Absolute(value) = value {
-        //         hashset.insert(value);
-        //         // dbg!(value);
-        //         // panic!("Ahh");
-        //     };
-        // }
         for coord in &hashset {
-            dbg!(coord);
             if hashset.contains(&Coord {
                 x: coord.x + 1,
                 y: coord.y - 1,
@@ -345,7 +325,6 @@ impl Map {
 
     pub fn find_actual_x(&mut self) -> bool {
         let coord = self.get("X").unwrap();
-        dbg!(coord);
         true
     }
 }
