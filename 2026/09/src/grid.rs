@@ -18,6 +18,7 @@ pub struct Grid {
     pub size: usize,
     pub burnt: FxHashSet<Coord>,
     pub needs_connection: FxHashSet<Coord>,
+    pub usable_tiles: usize,
 }
 
 impl PartialEq for Grid {
@@ -144,7 +145,7 @@ impl Grid {
 
     fn clear_tile(&mut self, coord: Coord) {
         self.map[coord.y][coord.x] = '.';
-        self.burnt.insert(coord.clone());
+        self.burnt.insert(coord);
         self.needs_connection.insert(coord);
     }
 

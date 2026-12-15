@@ -13,10 +13,14 @@ impl<T: AsRef<str>> From<T> for Grid {
             .map(|l| l.chars().collect::<Vec<char>>())
             .collect::<Vec<_>>();
         let size = map.len();
+        let mut usable_tiles = 0;
         for (y, row) in map.iter().enumerate() {
             for (x, c) in row.iter().enumerate() {
                 if c == &'.' {
                     burnt.insert(Coord { x, y });
+                }
+                if c != &'#' {
+                    usable_tiles += 1;
                 }
             }
         }
@@ -26,6 +30,7 @@ impl<T: AsRef<str>> From<T> for Grid {
             size,
             burnt: burnt.clone(),
             needs_connection: FxHashSet::default(),
+            usable_tiles,
         };
 
         let mut needs_connection = FxHashSet::default();

@@ -3,7 +3,7 @@ use rustc_hash::FxHashSet;
 use super::Grid;
 use crate::{coord::Coord, grid::tile::dirs_from_char};
 
-fn loop_count(grid: &Grid, start: Coord) -> Option<usize> {
+pub fn loop_count(grid: &Grid, start: Coord) -> Option<usize> {
     let mut step_count = 0;
     let mut curr_coord = start;
     let curr_char = grid.map[curr_coord.y][curr_coord.x];
