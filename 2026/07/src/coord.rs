@@ -1,7 +1,6 @@
 pub mod float_coord;
 
 use std::fmt::{Debug, Display};
-use std::ops::{Sub, SubAssign};
 
 #[derive(Default, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct Coord {

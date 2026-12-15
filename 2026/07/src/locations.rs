@@ -1,9 +1,6 @@
 use std::ops::{Add, Mul, Neg};
 
-use crate::{
-    coord::Coord,
-    locations::RelationType::{Absolute, DistanceFrom},
-};
+use crate::{coord::Coord, locations::RelationType::DistanceFrom};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Distance {

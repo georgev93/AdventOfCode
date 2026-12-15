@@ -4,7 +4,7 @@ use rustc_hash::{FxHashMap, FxHashSet};
 
 use crate::coord::Coord;
 use crate::coord::float_coord::FloatCoord;
-use crate::linear::equation::{Equation, Term};
+use crate::linear::equation::Equation;
 use crate::locations::RelationID;
 
 #[derive(Default)]
@@ -101,7 +101,7 @@ impl EquationCollection {
                 .enumerate()
                 .skip(pivot_row)
                 .map(|(idx, v)| (idx, v[pivot_col]))
-                .find(|(idx, c)| c.abs() > 0.000_000_1)
+                .find(|(_, c)| c.abs() > 0.000_000_1)
             else {
                 pivot_col += 1;
                 continue;
