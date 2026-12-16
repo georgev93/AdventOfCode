@@ -59,7 +59,26 @@ pub fn solve_pt2(input_file: &str) -> u64 {
 }
 
 pub fn solve(input_file: &str) -> (u64, u64) {
-    (0, 0)
+    let mut lakes = str_split_at_blank_lines(input_file)
+        .into_iter()
+        .map(CrystalLake::from)
+        .collect::<Vec<_>>();
+
+    let mut lake_score = vec![0u64; lakes.len()];
+    for (lake_num, lake) in lakes.iter_mut().enumerate() {
+        lake.rank_tiles();
+        lake_score[lake_num] = lake
+            .robots
+            .iter()
+            .map(|(c, _)| lake.get_tile_rank(c).unwrap())
+            .sum::<usize>() as u64;
+    }
+    let pt1 = lake_score.iter().product();
+    let pt2 = lakes
+        .iter()
+        .map(CrystalLake::get_shortest_mult)
+        .product::<usize>() as u64;
+    (pt1, pt2)
 }
 
 #[cfg(test)]
@@ -75,13 +94,13 @@ mod tests {
     // 3: 79,
     // 4: 542,
 
-    // #[test]
-    // fn example() {
-    //     let my_file = FileParser::new("data/example.txt");
-    //     let (part_1, part_2) = solve(my_file.get_str());
-    //     assert_eq!(part_1, EXAMPLE_PT1);
-    //     assert_eq!(part_2, EXAMPLE_PT2);
-    // }
+    #[test]
+    fn example() {
+        let my_file = FileParser::new("data/example.txt");
+        let (part_1, part_2) = solve(my_file.get_str());
+        assert_eq!(part_1, EXAMPLE_PT1);
+        assert_eq!(part_2, EXAMPLE_PT2);
+    }
 
     #[test]
     fn example_pts() {
@@ -90,13 +109,13 @@ mod tests {
         assert_eq!(solve_pt2(my_file.get_str()), EXAMPLE_PT2);
     }
 
-    // #[test]
-    // fn actual() {
-    //     let my_file = FileParser::new("data/input.txt");
-    //     let (part_1, part_2) = solve(my_file.get_str());
-    //     assert_eq!(part_1, ACTUAL_PT1);
-    //     assert_eq!(part_2, ACTUAL_PT2);
-    // }
+    #[test]
+    fn actual() {
+        let my_file = FileParser::new("data/input.txt");
+        let (part_1, part_2) = solve(my_file.get_str());
+        assert_eq!(part_1, ACTUAL_PT1);
+        assert_eq!(part_2, ACTUAL_PT2);
+    }
 
     #[test]
     fn actual_pts() {
