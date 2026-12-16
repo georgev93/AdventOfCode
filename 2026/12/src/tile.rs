@@ -4,10 +4,8 @@ use std::fmt::Debug;
 
 use crate::{
     direction::Direction,
-    edge::{Edge, ExteriorEdge, InteriorEdge},
+    edge::{Edge, InteriorEdge},
 };
-
-use super::grid::Room;
 
 pub fn edge_to_index(dir: &Direction, offset: usize) -> usize {
     (usize::from(dir) * 20) + offset
@@ -30,18 +28,6 @@ fn dirs_to_move_cost_arr_idx(dir1: &Direction, dir2: &Direction) -> usize {
         (1, 3) => 4,
         (2, 3) => 5,
         (_, _) => panic!("Move Cost Array lookup failure: out of bounds index"),
-    }
-}
-
-#[allow(clippy::needless_range_loop)]
-fn diagonal_fold_array<T: Copy>(input: &mut [Vec<Option<T>>]) {
-    let size = input.len();
-    for a in 0..size {
-        for b in (a + 1)..size {
-            let either = input[a][b].or(input[b][a]);
-            input[a][b] = either;
-            input[b][b] = either;
-        }
     }
 }
 
@@ -70,8 +56,6 @@ impl Tile {
     }
 
     pub fn get_move_cost(&self, input: &impl Edge, output: &impl Edge) -> Option<usize> {
-        use Direction::*;
-
         let input: InteriorEdge = input.to_owned().into();
         let output: InteriorEdge = output.to_owned().into();
         if input.dir == output.dir {
@@ -81,8 +65,6 @@ impl Tile {
     }
 
     pub fn set_move_cost(&mut self, input: &impl Edge, output: &impl Edge, score: Option<usize>) {
-        use Direction::*;
-
         let input: InteriorEdge = input.to_owned().into();
         let output: InteriorEdge = output.to_owned().into();
         if input.dir != output.dir {

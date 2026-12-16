@@ -15,10 +15,10 @@ impl<E: Edge> EdgeScores<E> {
 
     pub fn try_add_score(&mut self, edge: impl Into<E>, score: usize) -> bool {
         let edge: E = edge.into();
-        if self.0.iter().map(|(e, _)| e).any(|e| *e == edge.to_owned()) {
+        if self.0.iter().map(|(e, _)| e).any(|e| *e == edge) {
             false
         } else {
-            self.0.push((edge.into(), score));
+            self.0.push((edge, score));
             true
         }
     }

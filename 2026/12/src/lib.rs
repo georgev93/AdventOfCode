@@ -6,10 +6,9 @@ pub mod tile;
 
 pub mod file_parser;
 use crate::{
-    coord::Coord,
     direction::Direction,
-    edge::{ExteriorEdge, InteriorEdge},
-    file_parser::{FileParser, get_sections},
+    edge::InteriorEdge,
+    file_parser::get_sections,
     grid::Room,
     tile::{DOTTILE, OCTTILE, Tile},
 };
@@ -61,6 +60,8 @@ pub fn solve_pt1(input_file: &str) -> u64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    use crate::file_parser::FileParser;
 
     const EXAMPLE_PT1: u64 = 19472200;
     const ACTUAL_PT1: u64 = 822133334854362;

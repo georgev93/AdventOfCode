@@ -1,13 +1,10 @@
-use std::{
-    collections::{self, VecDeque},
-    usize,
-};
+use std::collections::VecDeque;
 
 use crate::{
     coord::Coord,
     direction::{Direction, WALK_DIRS},
     edge::{Edge, EdgeScores, ExteriorEdge, InteriorEdge},
-    tile::{Tile, edge_to_index},
+    tile::Tile,
 };
 
 #[derive(Debug, Clone)]
@@ -136,10 +133,6 @@ impl<'a> Room<'a> {
             }
         }
 
-        // if self.name == 'T' && !self.is_mundane {
-        //     dbg!(incoming);
-        //     dbg!(&scores_and_dirs);
-        // }
         scores_and_dirs[start.y][start.x] = EdgeScores::new_empty();
         let mut grid_as_tile_scores = EdgeScores::<InteriorEdge>::new_empty();
         for dir in WALK_DIRS
@@ -167,11 +160,10 @@ impl<'a> Room<'a> {
     }
 
     pub fn make_into_tile(&self) -> Tile {
-        let GridType::Tile(grid) = &self.grid else {
+        let GridType::Tile(_) = &self.grid else {
             panic!("Tried to make a char grid into a tile");
         };
         let mut out_tile = Tile::new_empty(self.name);
-        let size = grid.len();
         for input_dir in [Direction::North, Direction::East, Direction::South] {
             let input_edge = InteriorEdge::from(&input_dir);
             let scored_output_edges = self.scores_from_edge(&input_edge).as_interior_edges_vec();
