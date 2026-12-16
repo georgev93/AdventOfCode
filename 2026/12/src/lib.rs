@@ -17,7 +17,7 @@ use crate::{
 pub fn solve_pt1(input_file: &str) -> u64 {
     let sections = get_sections(input_file);
     let mut rooms = vec![];
-    let mut basic_tiles: Vec<Tile> = vec![DOTTILE, OCTTILE];
+    let basic_tiles: Vec<Tile> = vec![DOTTILE, OCTTILE];
     let mut mundane_tiles: Vec<Tile> = vec![DOTTILE, OCTTILE];
     let mut recursed_tiles: Vec<Tile> = vec![];
     for section in sections {
@@ -34,8 +34,6 @@ pub fn solve_pt1(input_file: &str) -> u64 {
         recursed_tiles.push(room_clone.make_into_tile());
     }
     let mut last_tiles = recursed_tiles.clone();
-    // dbg!(&mundane_tiles.iter().map(|t| t.name).collect::<String>());
-    // dbg!(&last_tiles.iter().map(|t| t.name).collect::<String>());
     for _ in 0..8 {
         let mut local_tiles: Vec<Tile> = vec![];
         for room in rooms.iter().filter(|r| !r.is_mundane) {
@@ -60,34 +58,22 @@ pub fn solve_pt1(input_file: &str) -> u64 {
         - 1) as u64
 }
 
-pub fn solve_pt2(input_file: &str) -> u64 {
-    0
-}
-
-pub fn solve(input_file: &str) -> (u64, u64) {
-    (0, 0)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
 
     const EXAMPLE_PT1: u64 = 19472200;
-    const EXAMPLE_PT2: u64 = 0;
-    const ACTUAL_PT1: u64 = 19472200;
-    const ACTUAL_PT2: u64 = 0;
+    const ACTUAL_PT1: u64 = 822133334854362;
 
     #[test]
     fn example_pts() {
         let my_file = FileParser::new("data/example.txt");
         assert_eq!(solve_pt1(my_file.get_str()), EXAMPLE_PT1);
-        // assert_eq!(solve_pt2(my_file.get_str()), EXAMPLE_PT2);
     }
 
     #[test]
     fn actual_pts() {
         let my_file = FileParser::new("data/input.txt");
         assert_eq!(solve_pt1(my_file.get_str()), ACTUAL_PT1);
-        // assert_eq!(solve_pt2(my_file.get_str()), ACTUAL_PT2);
     }
 }
