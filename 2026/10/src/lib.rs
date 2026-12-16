@@ -2,20 +2,8 @@ mod coord;
 mod crystal_lake;
 mod direction;
 pub mod file_parser;
-mod multi_walker;
-mod walker;
 
-use std::cell::RefCell;
-use std::rc::Rc;
-
-use rustc_hash::FxHashSet;
-
-use crate::coord::Coord;
-use crate::multi_walker::{MultiWalkResult, MultiWalker};
-use crate::{
-    file_parser::{FileParser, str_split_at_blank_lines},
-    walker::WalkResult,
-};
+use crate::file_parser::str_split_at_blank_lines;
 use crystal_lake::CrystalLake;
 
 pub fn solve_pt1(input_file: &str) -> u64 {
@@ -84,6 +72,8 @@ pub fn solve(input_file: &str) -> (u64, u64) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    use crate::file_parser::FileParser;
 
     const EXAMPLE_PT1: u64 = 48384;
     const EXAMPLE_PT2: u64 = 11424;

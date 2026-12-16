@@ -1,5 +1,5 @@
-use std::fs::{File, read_to_string};
-use std::io::{BufRead, BufReader, Read};
+use std::fs::File;
+use std::io::{BufReader, Read};
 
 pub struct FileParser {
     file: File,
@@ -88,9 +88,4 @@ pub fn str_split_at_blank_lines(input: &str) -> Vec<&str> {
         .split("\n\n")
         .filter(|group| !group.is_empty())
         .collect()
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
 }

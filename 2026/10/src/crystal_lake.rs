@@ -4,8 +4,7 @@ use rustc_hash::FxHashSet;
 
 use crate::{
     coord::Coord,
-    direction::{self, Direction, WALK_DIRS},
-    walker::Walker,
+    direction::{Direction, WALK_DIRS},
 };
 
 #[derive(Debug, Default, Clone)]
@@ -149,25 +148,6 @@ impl CrystalLake {
         self.ranks[tile.y][tile.x]
     }
 
-    pub fn available_walked_directions_at(&self, c: Coord) -> Vec<Direction> {
-        let mut directions = Vec::new();
-        for direction in WALK_DIRS {
-            if let Some(possible_coord) = self.get_coord_from_direction(c, direction)
-                && self.walked_grid[possible_coord.y][possible_coord.x]
-            {
-                directions.push(direction);
-            }
-        }
-        directions
-    }
-
-    pub fn get_walkers(&self) -> Vec<Walker<'_>> {
-        self.robots
-            .iter()
-            .map(|&(c, _)| Walker::new(self, c))
-            .collect()
-    }
-
     pub fn get_shortest_mult(&self) -> usize {
         let mut curr_positions = Vec::new();
         for robot in &self.robots {
@@ -184,15 +164,6 @@ impl CrystalLake {
         hash_set.insert(curr_state.clone());
         loop {
             if curr_state.positions.iter().all(|&p| self.is_shelter(p)) {
-                // let mut found_string: String = String::new();
-                // curr_state.dirs_taken.iter().for_each(|d| match d {
-                //     Direction::North => found_string += "U",
-                //     Direction::East => found_string += "R",
-                //     Direction::South => found_string += "D",
-                //     Direction::West => found_string += "L",
-                //     _ => panic!("Bad dir"),
-                // });
-                // dbg!(found_string);
                 return curr_state.steps;
             }
             WALK_DIRS
@@ -213,8 +184,6 @@ impl CrystalLake {
                     (ret_val, dir)
                 })
                 .for_each(|(positions, direction)| {
-                    // dbg!("Trying");
-                    // dbg!(&positions);
                     if let Some(current_score) = positions
                         .iter()
                         .map(|pos| self.get_tile_rank(pos))
@@ -228,23 +197,12 @@ impl CrystalLake {
                             score: current_score + curr_state.steps + 1,
                             dirs_taken,
                         };
-                        // if hash_set.get(&state_for_queue).is_some() {
-                        //     return;
-                        // }
                         if let Some(existing_hash) = hash_set.get(&state_for_queue)
                             && existing_hash.score <= state_for_queue.score
                         {
-                            // dbg!("Existing hash found and is better!");
-                            // dbg!(existing_hash.score);
-                            // dbg!(state_for_queue.score);
                             return;
                         }
                         hash_set.replace(state_for_queue.clone());
-                        // dbg!("Success");
-                        // dbg!(current_score);
-                        // dbg!(curr_state.steps + 1);
-                        // dbg!(&positions);
-                        // dbg!(&state_for_queue);
                         state_queue.push(Reverse(SortableState(state_for_queue)))
                     }
                 });
@@ -252,18 +210,6 @@ impl CrystalLake {
                 panic!("Queue empty: Could not find solution");
             };
             curr_state = next_state.0;
-        }
-    }
-
-    pub fn record_walked_tiles(&mut self, walked_coords: &[Coord]) {
-        let start = walked_coords[0];
-        for (robot_start, path_opt) in self.robots.iter_mut() {
-            if *robot_start == start {
-                *path_opt = Some(walked_coords.into());
-            }
-        }
-        for coord in walked_coords {
-            self.walked_grid[coord.y][coord.x] = true;
         }
     }
 
