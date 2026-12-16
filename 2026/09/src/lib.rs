@@ -24,7 +24,15 @@ pub fn solve_pt2(input_file: &str) -> u64 {
 }
 
 pub fn solve(input_file: &str) -> (u64, u64) {
-    (0, 0)
+    let mut grid = Grid::from(input_file);
+    grid.deduce();
+    let pt1 = grid.score();
+
+    while !grid.burnt.is_empty() {
+        while grid.deduce_lookahead_all() {}
+        grid.deduce();
+    }
+    (pt1, grid.score())
 }
 
 #[cfg(test)]
@@ -38,7 +46,7 @@ mod tests {
     const EXAMPLE_1_PT2: u64 = 662985;
     const EXAMPLE_3_PT2: u64 = 2663193;
     const ACTUAL_PT1: u64 = 7987168531;
-    const ACTUAL_PT2: u64 = 0;
+    const ACTUAL_PT2: u64 = 8759582636;
 
     #[test]
     fn example_1_pt1() {
