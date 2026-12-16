@@ -1,21 +1,21 @@
 use crate::coord::Coord;
 use crate::direction::Direction;
-use crate::grid::tile::{char_from_dirs, dirs_from_char, is_valid_direction_for_char};
 use crate::grid::{Grid, loop_walker::loop_count};
-use crate::possibility::Possibilities;
 
 impl Grid {
     pub fn deduce_lookahead(&mut self, coord: Coord, pair_dir: Direction) -> bool {
         let Some(other_coord) = coord.checked_direction(pair_dir, self.size - 1) else {
             return false;
         };
-        let Some(this_char_possibilities) = self.get_possibilities(coord).map(|p| p.to_char_vec())
+        let Some(this_char_possibilities) = self.get_possibilities(coord).map(|p| p.as_char_vec())
         else {
             return false;
         };
-        let Some(other_char_possibilities) =
-            self.get_possibilities(other_coord).map(|p| p.to_char_vec())
-        else {
+        if !self
+            .get_possibilities(other_coord)
+            .map(|p| p.as_char_vec())
+            .is_some()
+        {
             // the other tile is not '.'
             return false;
         };

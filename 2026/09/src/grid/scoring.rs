@@ -35,11 +35,7 @@ where
 
 #[cfg(test)]
 mod tests {
-    use crate::file_parser::FileParser;
-
     use crate::grid::tests::grid_from_file;
-
-    use super::*;
 
     #[test]
     fn scoring() {

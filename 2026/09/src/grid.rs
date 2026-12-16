@@ -3,14 +3,14 @@ mod instantiation;
 mod loop_walker;
 mod scoring;
 pub mod tile;
-mod walker;
+// mod walker;
 
 use rustc_hash::FxHashSet;
 
 use crate::coord::Coord;
 use crate::direction::Direction;
 use crate::possibility::{Possibilities, Possibility};
-pub use walker::Walker;
+// pub use walker::Walker;
 
 #[derive(Clone)]
 pub struct Grid {

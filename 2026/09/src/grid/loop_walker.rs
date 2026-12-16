@@ -1,5 +1,3 @@
-use rustc_hash::FxHashSet;
-
 use super::Grid;
 use crate::{coord::Coord, grid::tile::dirs_from_char};
 

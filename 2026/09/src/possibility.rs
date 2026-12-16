@@ -30,37 +30,6 @@ impl Possibilities {
         must > 0 || no == 2
     }
 
-    pub fn possible_directions(&self) -> Vec<Direction> {
-        let mut ret_val = Vec::new();
-        if self.n != Possibility::No {
-            ret_val.push(Direction::North);
-        }
-        if self.e != Possibility::No {
-            ret_val.push(Direction::East);
-        }
-        if self.s != Possibility::No {
-            ret_val.push(Direction::South);
-        }
-        if self.w != Possibility::No {
-            ret_val.push(Direction::West);
-        }
-        ret_val
-    }
-
-    pub fn possible_chars_with_dirs(&self, input_dir: Direction) -> Vec<(char, Direction)> {
-        let possible_dirs = self.possible_directions();
-        debug_assert!(possible_dirs.contains(&input_dir));
-        let possible_output_dirs = possible_dirs
-            .into_iter()
-            .filter(|dir| dir != &-input_dir)
-            .collect::<Vec<_>>();
-        let mut char_dir_combos = vec![];
-        for dir in possible_output_dirs {
-            char_dir_combos.push((char_from_dirs(&dir, &-input_dir), dir));
-        }
-        char_dir_combos
-    }
-
     pub fn get_char_opt(&self) -> Option<char> {
         use Possibility::*;
         let possibility_tuple = (self.n, self.e, self.s, self.w);
@@ -75,8 +44,7 @@ impl Possibilities {
         }
     }
 
-    pub fn to_char_vec(&self) -> Vec<char> {
-        use Possibility::*;
+    pub fn as_char_vec(&self) -> Vec<char> {
         if let Some(single_char) = self.get_char_opt() {
             return vec![single_char];
         }
@@ -102,10 +70,10 @@ impl Possibilities {
             return ret_vec;
         }
 
-        if let Some(single_must_dir) = dir_possibilities
+        if dir_possibilities
             .iter()
             .find(|(_, p)| p == &&Possibility::No)
-            .map(|&(d, _)| d)
+            .is_some()
         {
             return dir_possibilities
                 .iter()

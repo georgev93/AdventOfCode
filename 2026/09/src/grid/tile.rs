@@ -33,18 +33,3 @@ pub fn char_from_dirs(d1: &Direction, d2: &Direction) -> char {
         (_, _) => panic!("If sorting worked, we couldn't get here"),
     }
 }
-
-pub fn other_dir_from_char(c: char, dir: &Direction) -> Direction {
-    let dirs = dirs_from_char(c);
-    debug_assert_eq!(dirs.len(), 2);
-    if &dirs[0] == dir {
-        dirs[1].to_owned()
-    } else {
-        dirs[0].to_owned()
-    }
-}
-
-pub fn is_valid_direction_for_char(dir: &Direction, c: char) -> bool {
-    let valid_dirs_for_char = dirs_from_char(c);
-    valid_dirs_for_char.contains(dir)
-}
