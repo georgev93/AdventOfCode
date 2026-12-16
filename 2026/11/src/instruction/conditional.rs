@@ -1,8 +1,5 @@
 use std::ops::Range;
 use std::ops::{Add, AddAssign, Mul, MulAssign, Neg, Sub, SubAssign};
-use std::thread::current;
-
-use crate::instruction::Conditional::{GreaterThan, LessThan, Unconditional};
 
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Ord, PartialOrd)]
 pub enum Conditional {
@@ -159,15 +156,15 @@ impl From<Conditional> for Range<i64> {
     fn from(value: Conditional) -> Self {
         match value {
             Conditional::Unconditional => panic!("Tried to resolve Unconditional"),
-            Conditional::LessThan(x) => panic!("Tried to resolve Less Than"),
-            Conditional::GreaterThan(x) => panic!("Tried to resolve Greater Than"),
+            Conditional::LessThan(_) => panic!("Tried to resolve Less Than"),
+            Conditional::GreaterThan(_) => panic!("Tried to resolve Greater Than"),
             Conditional::Between(low, high) => {
                 if (low + 1) >= high {
                     panic!("Tried to resolve between range but range invalid");
                 }
                 (low + 1)..high
             }
-            Conditional::NotBetween(low, high) => panic!("Tried to resolve No Between"),
+            Conditional::NotBetween(_, _) => panic!("Tried to resolve No Between"),
         }
     }
 }

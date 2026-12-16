@@ -2,10 +2,7 @@ mod instruction;
 
 pub mod file_parser;
 use crate::instruction::conditional::simplify_conditional_vec;
-use crate::{
-    file_parser::FileParser,
-    instruction::{Conditional, Instruction},
-};
+use crate::instruction::{Conditional, Instruction};
 
 pub fn solve_pt1(input_file: &str) -> u64 {
     let instructions = input_file
@@ -29,7 +26,7 @@ pub fn solve_pt2(input_file: &str) -> u64 {
 
     let reversed_instructions = instructions.into_iter().rev().collect::<Vec<Instruction>>();
     let mut overall_conditions: Vec<Conditional> = vec![2026.into()];
-    for (idx, instruction) in reversed_instructions.iter().enumerate() {
+    for instruction in reversed_instructions {
         let conditions_at_this_stage = instruction.reverse_instruction(&overall_conditions);
         overall_conditions = simplify_conditional_vec(conditions_at_this_stage);
     }
@@ -54,7 +51,7 @@ pub fn solve(input_file: &str) -> (u64, u64) {
 
     let reversed_instructions = instructions.into_iter().rev().collect::<Vec<Instruction>>();
     let mut overall_conditions: Vec<Conditional> = vec![2026.into()];
-    for (idx, instruction) in reversed_instructions.iter().enumerate() {
+    for instruction in reversed_instructions {
         let conditions_at_this_stage = instruction.reverse_instruction(&overall_conditions);
         overall_conditions = simplify_conditional_vec(conditions_at_this_stage);
     }
@@ -69,6 +66,8 @@ pub fn solve(input_file: &str) -> (u64, u64) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    use crate::file_parser::FileParser;
 
     const EXAMPLE_PT1: u64 = 3545;
     const EXAMPLE_PT2: u64 = 40;

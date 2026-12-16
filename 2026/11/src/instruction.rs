@@ -121,7 +121,6 @@ impl Instruction {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::ops::Range;
 
     macro_rules! range_from_i64 {
         ($input:expr) => {
