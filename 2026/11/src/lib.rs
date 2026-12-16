@@ -30,9 +30,6 @@ pub fn solve_pt2(input_file: &str) -> u64 {
     let reversed_instructions = instructions.into_iter().rev().collect::<Vec<Instruction>>();
     let mut overall_conditions: Vec<Conditional> = vec![2026.into()];
     for (idx, instruction) in reversed_instructions.iter().enumerate() {
-        // if overall_conditions.is_empty() {
-        //     panic!("RAN OUT OF CONDITIONS!");
-        // }
         let conditions_at_this_stage = instruction.reverse_instruction(&overall_conditions);
         overall_conditions = simplify_conditional_vec(conditions_at_this_stage);
     }
@@ -44,7 +41,29 @@ pub fn solve_pt2(input_file: &str) -> u64 {
 }
 
 pub fn solve(input_file: &str) -> (u64, u64) {
-    (0, 0)
+    let instructions = input_file
+        .trim_ascii()
+        .lines()
+        .map(Instruction::from)
+        .collect::<Vec<Instruction>>();
+    let mut result = 2026;
+    for instruction in &instructions {
+        instruction.operate_on(&mut result);
+    }
+    let pt1 = result as u64;
+
+    let reversed_instructions = instructions.into_iter().rev().collect::<Vec<Instruction>>();
+    let mut overall_conditions: Vec<Conditional> = vec![2026.into()];
+    for (idx, instruction) in reversed_instructions.iter().enumerate() {
+        let conditions_at_this_stage = instruction.reverse_instruction(&overall_conditions);
+        overall_conditions = simplify_conditional_vec(conditions_at_this_stage);
+    }
+    let mut count = 0;
+    for condition in overall_conditions {
+        count += std::ops::Range::from(condition).count();
+    }
+    let pt2 = count as u64;
+    (pt1, pt2)
 }
 
 #[cfg(test)]
@@ -56,13 +75,13 @@ mod tests {
     const ACTUAL_PT1: u64 = 136497791;
     const ACTUAL_PT2: u64 = 196886279602930;
 
-    // #[test]
-    // fn example() {
-    //     let my_file = FileParser::new("data/example.txt");
-    //     let (part_1, part_2) = solve(my_file.get_str());
-    //     assert_eq!(part_1, EXAMPLE_PT1);
-    //     assert_eq!(part_2, EXAMPLE_PT2);
-    // }
+    #[test]
+    fn example() {
+        let my_file = FileParser::new("data/example.txt");
+        let (part_1, part_2) = solve(my_file.get_str());
+        assert_eq!(part_1, EXAMPLE_PT1);
+        assert_eq!(part_2, EXAMPLE_PT2);
+    }
 
     #[test]
     fn example_pt1() {
@@ -76,13 +95,13 @@ mod tests {
         assert_eq!(solve_pt2(my_file.get_str()), EXAMPLE_PT2);
     }
 
-    // #[test]
-    // fn actual() {
-    //     let my_file = FileParser::new("data/input.txt");
-    //     let (part_1, part_2) = solve(my_file.get_str());
-    //     assert_eq!(part_1, ACTUAL_PT1);
-    //     assert_eq!(part_2, ACTUAL_PT2);
-    // }
+    #[test]
+    fn actual() {
+        let my_file = FileParser::new("data/input.txt");
+        let (part_1, part_2) = solve(my_file.get_str());
+        assert_eq!(part_1, ACTUAL_PT1);
+        assert_eq!(part_2, ACTUAL_PT2);
+    }
 
     #[test]
     fn actual_pts() {
