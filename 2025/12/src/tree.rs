@@ -1,5 +1,7 @@
 use crate::{presents::PresentPossibilities, space::Space};
 
+static mut COUNTER: u128 = 0;
+
 use std::{
     collections::{HashSet, VecDeque},
     hash::Hash,
@@ -81,8 +83,14 @@ impl<'a> Tree<'a> {
     }
 
     pub fn try_to_fit(&self) -> bool {
-        if self.space_slack < 0 {
-            return false;
+        unsafe {
+            COUNTER += 1;
+            if COUNTER.is_multiple_of(1000000000000) {
+                println!(
+                    "Counter is at {} trillion out of 42 trillion possibilities",
+                    COUNTER / 1000000000000
+                )
+            }
         }
 
         if self.demand.iter().all(|&x| x == 0) {
@@ -116,6 +124,15 @@ impl<'a> Tree<'a> {
         for tree in possible_trees {
             if tree.try_to_fit() {
                 return true;
+            }
+        }
+        unsafe {
+            COUNTER += 1;
+            if COUNTER.is_multiple_of(1000000000000) {
+                println!(
+                    "Counter is at {} trillion out of 42 trillion possibilities",
+                    COUNTER / 1000000000000
+                )
             }
         }
         false
