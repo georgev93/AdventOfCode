@@ -1,3 +1,2 @@
-.cache/*
-build/*
-data/*
+data/left_sorted.txt
+data/right_sorted.txt

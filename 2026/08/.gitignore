@@ -1,5 +1,1 @@
-/target
-tests/non_open_permission.txt
-/data/input.txt
 /src/input.rs
-massif*

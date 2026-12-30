@@ -1,0 +1,6 @@
+**/data/input.txt
+**/data/data.txt
+target/
+**/massif*
+.cache/
+build/
