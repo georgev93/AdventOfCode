@@ -18,6 +18,7 @@ pub fn solve_pt1(input_file: &str) -> u64 {
     for line in input_file.as_bytes().split(|&c| c == b'\n') {
         solver.load(str_to_u32(line) as u64);
     }
+    solver.sort();
     solver.get_highest_mult()
 }
 
@@ -26,7 +27,17 @@ pub fn solve_pt2(input_file: &str) -> u64 {
     for line in input_file.as_bytes().split(|&c| c == b'\n') {
         solver.load(str_to_u32(line) as u64);
     }
+    solver.sort();
     solver.get_lowest_mult()
+}
+
+pub fn str_to_u32(input: impl AsRef<[u8]>) -> u32 {
+    let input = input.as_ref();
+    let mut n = 0u32;
+    for c in input {
+        n = n * 10 + (c - b'0') as u32;
+    }
+    n
 }
 
 pub fn solve(input_file: &str) -> (u64, u64) {
@@ -34,6 +45,7 @@ pub fn solve(input_file: &str) -> (u64, u64) {
     for num_str in input_file.lines() {
         solver.load(num_str.parse().unwrap());
     }
+    solver.sort();
     (solver.get_highest_mult(), solver.get_lowest_mult())
 }
 
